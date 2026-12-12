@@ -2,6 +2,12 @@
 
 An independent, non-custodial interface to Raydium LaunchLab. This is a new application; the earlier nine-module prototype remains in `../abracadabra-upgraded`. **Not ready for mainnet: a funded devnet coin was created, but the first buy was rejected on-chain with InvalidInput (6002).**
 
+## Vercel preview
+
+The Vite frontend requires `src/`, `package.json`, `tsconfig.json`, and `vite.config.ts`. Keep these files in GitHub; Vercel runs `npm run build` and serves `dist/`. The `api/` functions provide configuration, a read-only Solana RPC proxy, and a health endpoint. Transaction submission is always disabled in this Vercel preview, even if `ENABLE_SUBMISSIONS` is set in its environment. Metadata upload is unavailable on Vercel because this app's upload service requires durable disk storage; use a verified public metadata URL for local testing.
+
+Do not replace this repository with the standalone single-file HTML prototype. Its browser-only launch, swap and payment demonstrations do not submit verified launchpad transactions. Vercel build success proves the preview can render; it does not clear the funded Devnet buy failure or enable mainnet use.
+
 ## Run locally
 
 Requires Node 22.9+ (tested on Node 26) and a browser with Phantom, Solflare or Backpack, or the wallet's mobile browser.
