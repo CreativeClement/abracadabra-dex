@@ -71,6 +71,7 @@ export function Navbar({ activeTab, onSelectTab }: NavbarProps) {
 
         <nav className="hidden md:flex items-center gap-1 bg-navy-900 border border-white/10 p-1 rounded-xl">
           <a href="/screener" className="flex items-center px-3.5 py-2 rounded-lg text-xs font-semibold text-launch-cyan hover:bg-white/5">Screener</a>
+          <a href="/enhanced-data" className="flex items-center px-3.5 py-2 rounded-lg text-xs font-semibold text-slate-300 hover:bg-white/5">Token Data</a>
           {navItems.map((item) => (
             <button
               key={item.id}
@@ -98,8 +99,9 @@ export function Navbar({ activeTab, onSelectTab }: NavbarProps) {
       </div>
 
       {/* Mobile Bottom/Sub Navigation */}
-      <div className="md:hidden grid grid-cols-5 border-t border-white/10 bg-navy-900/95">
+      <div className="md:hidden grid grid-cols-6 border-t border-white/10 bg-navy-900/95">
         <a href="/screener" className="py-2.5 flex flex-col items-center gap-1 text-[10px] font-semibold text-launch-cyan"><Compass className="w-4 h-4" /><span>Screener</span></a>
+        <a href="/enhanced-data" className="py-2.5 flex flex-col items-center gap-1 text-[10px] font-semibold text-slate-300"><Sparkles className="w-4 h-4" /><span>Token Data</span></a>
         {navItems.map((item) => (
           <button
             key={item.id}

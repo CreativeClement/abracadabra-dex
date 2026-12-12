@@ -4,6 +4,8 @@ This branch stages the v3 protocol terminal as the main Abracadabra web product.
 
 The screener reads public Solana pools and candles from GeckoTerminal. Holder and bundle metrics remain unknown until a verified indexer exists. Charts and watchlists are read-only.
 
+The Token Data page presents the planned $15 SOL/USDC, $9 $ABRA, and verified native-launch free profile options. It is a profile draft and price estimate only. Checkout and publication remain disabled until the project supplies verified payment destinations, the official $ABRA mint, a live price quote, on-chain native eligibility, signature verification, durable profile storage, and server-side media validation.
+
 ## Build
 
 Node 22 or later and pnpm 9.15.4 are expected.
