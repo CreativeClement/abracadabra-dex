@@ -1,0 +1,71 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+body {
+  background-color: #070B14;
+  background-image:
+    radial-gradient(circle at 16% 12%, rgba(34, 211, 238, 0.11) 0 1px, transparent 2px),
+    radial-gradient(circle at 73% 28%, rgba(180, 154, 255, 0.14) 0 1px, transparent 2px),
+    radial-gradient(ellipse 80% 45% at 20% 0%, rgba(34, 209, 248, 0.09), transparent),
+    radial-gradient(ellipse 70% 40% at 85% 5%, rgba(140, 110, 239, 0.11), transparent);
+  background-size: 83px 97px, 127px 131px, auto, auto;
+  color: #F8FAFC;
+}
+
+.launch-card {
+  background: linear-gradient(180deg, rgba(19, 26, 53, 0.96) 0%, rgba(15, 21, 43, 0.98) 100%);
+  border: 1px solid rgba(148, 163, 184, 0.14);
+  border-radius: 1rem;
+  box-shadow: 0 12px 32px rgba(4, 7, 18, 0.45);
+}
+
+.launch-cta {
+  background: linear-gradient(90deg, #22D1F8 0%, #4E89F6 50%, #8C6EEF 100%);
+  color: #070B19;
+  font-weight: 700;
+  transition: transform 0.15s ease, filter 0.15s ease;
+}
+
+.launch-cta:hover {
+  filter: brightness(1.08);
+  transform: translateY(-1px);
+}
+
+.observatory-hero {
+  background:
+    radial-gradient(circle at 82% 32%, rgba(34, 211, 238, 0.14), transparent 31%),
+    radial-gradient(circle at 30% 92%, rgba(139, 92, 246, 0.14), transparent 50%),
+    linear-gradient(145deg, #0B1830, #0A1020 74%);
+  border-color: rgba(34, 211, 238, 0.27);
+}
+
+.observatory-orbit {
+  position: absolute;
+  right: -5rem;
+  top: -8rem;
+  width: 22rem;
+  height: 22rem;
+  border: 1px solid rgba(34, 211, 238, 0.15);
+  border-radius: 50%;
+  pointer-events: none;
+}
+
+.observatory-orbit::after {
+  content: "";
+  position: absolute;
+  inset: 2.2rem;
+  border: 1px dashed rgba(139, 92, 246, 0.22);
+  border-radius: 50%;
+}
+
+.observatory-panel {
+  background:
+    radial-gradient(circle at 94% 0%, rgba(34, 211, 238, 0.10), transparent 28%),
+    linear-gradient(180deg, rgba(15, 23, 42, 0.96), rgba(8, 14, 31, 0.98));
+}
+
+.ritual-step {
+  border: 1px solid rgba(34, 211, 238, 0.18);
+  background: linear-gradient(120deg, rgba(34, 211, 238, 0.075), rgba(139, 92, 246, 0.075));
+}

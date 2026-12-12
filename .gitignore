@@ -1,5 +1,8 @@
 node_modules/
 dist/
+.next/
+*.tsbuildinfo
+.env.local
 .env
 data/
 test-results/
