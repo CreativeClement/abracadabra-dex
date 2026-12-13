@@ -43,7 +43,7 @@ export default function EnhancedDataPage() {
       </div>
 
       <div className="grid gap-3 sm:grid-cols-3" aria-label="Profile steps">
-        {[[1, "Token", "Identify the mint"], [2, "Profile", "Add public details"], [3, "Review", "See pricing"]].map(([number, title, caption]) => <button key={number} type="button" onClick={() => setStep(number as 1 | 2 | 3)} className={`launch-card p-4 text-left ${step === number ? "border-launch-cyan/60" : ""}`} aria-current={step === number ? "step" : undefined}><span className="font-mono text-xs text-launch-cyan">0{number}</span><strong className="ml-3 text-sm">{title}</strong><span className="block mt-1 text-xs text-slate-400">{caption}</span></button>)}
+        {[[1, "Token", "Identify the mint"], [2, "Profile", "Add public details"], [3, "Review", "See pricing"]].map(([number, title, caption]) => <button key={number} type="button" disabled={number !== 1 && (!validAddress(mint) || (number === 3 && !urlsValid))} onClick={() => setStep(number as 1 | 2 | 3)} className={`launch-card p-4 text-left disabled:opacity-40 ${step === number ? "border-launch-cyan/60" : ""}`} aria-current={step === number ? "step" : undefined}><span className="font-mono text-xs text-launch-cyan">0{number}</span><strong className="ml-3 text-sm">{title}</strong><span className="block mt-1 text-xs text-slate-400">{caption}</span></button>)}
       </div>
 
       {step === 1 && <section className="launch-card p-6 space-y-4">
@@ -67,7 +67,12 @@ export default function EnhancedDataPage() {
 
       {step === 3 && <section className="launch-card p-6 space-y-5">
         <h2 className="text-xl font-bold">3. Review your draft</h2>
-        <div className="rounded-xl border border-white/10 bg-navy-950 p-4 text-sm"><span className="text-slate-400">Token mint</span><p className="mt-1 break-all font-mono">{mint || "No mint entered"}</p><span className="text-slate-400">Description</span><p className="mt-1">{description || "No description yet"}</p></div>
+        <div className="rounded-xl border border-white/10 bg-navy-950 p-4 text-sm space-y-3">
+          <div><span className="text-slate-400">Token mint</span><p className="mt-1 break-all font-mono">{mint}</p></div>
+          <div><span className="text-slate-400">Description</span><p className="mt-1 whitespace-pre-wrap break-words">{description || "No description yet"}</p></div>
+          {[["Avatar", logo], ["Banner", banner], ["Website", website], ["X", xUrl], ["Telegram", telegram]].map(([label, value]) => <div key={label}><span className="text-slate-400">{label}</span><p className="mt-1 break-all">{value || "Not provided"}</p></div>)}
+        </div>
+        <p className="text-xs text-slate-400">This is a session-only draft. It is not saved or published, and it does not change on-chain token metadata.</p>
         <fieldset className="space-y-2"><legend className="text-sm font-bold">Planned base price</legend><div className="grid gap-2 sm:grid-cols-3">{(["SOL", "USDC", "ABRA"] as const).map((item) => <label key={item} className={`rounded-xl border p-3 text-sm ${method === item ? "border-launch-cyan bg-launch-cyan/10" : "border-white/15"}`}><input type="radio" name="payment-method" checked={method === item} onChange={() => setMethod(item)} className="mr-2" />{item === "ABRA" ? "$9 in $ABRA · after mint launch" : `$15 in ${item}`}</label>)}</div></fieldset>
         <div className="grid gap-2 sm:grid-cols-2"><label className="rounded-xl border border-white/15 p-3 text-sm"><input type="checkbox" checked={spotlight} onChange={(event) => setSpotlight(event.target.checked)} className="mr-2" />24-hour spotlight · +$49</label><label className="rounded-xl border border-white/15 p-3 text-sm"><input type="checkbox" checked={cto} onChange={(event) => setCto(event.target.checked)} className="mr-2" />CTO review · +$25</label></div>
         <p className="text-lg font-bold">Estimated total: ${total} <span className="text-xs font-normal text-slate-400">USD equivalent; no payment quote has been issued</span></p>

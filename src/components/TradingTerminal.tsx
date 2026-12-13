@@ -55,8 +55,8 @@ export function TradingTerminal({ pool: initialPool }: { pool: TokenPoolSummary 
   const [side, setSide] = useState<"buy" | "sell">("buy");
   const [amount, setAmount] = useState("0.5");
   const [slippagePct, setSlippagePct] = useState("1.0");
-  const [useJito, setUseJito] = useState(true);
-  const [useSwqos, setUseSwqos] = useState(true);
+  const [useJito, setUseJito] = useState(false);
+  const [useSwqos, setUseSwqos] = useState(false);
   const [priorityPreset, setPriorityPreset] = useState<"Fast" | "Turbo" | "Arcane">("Turbo");
   const [showAuditDrawer, setShowAuditDrawer] = useState(false);
   const [decaySlots, setDecaySlots] = useState(initialPool.decaySlotsRemaining);
@@ -454,18 +454,20 @@ export function TradingTerminal({ pool: initialPool }: { pool: TokenPoolSummary 
           <div className="space-y-2 pt-1 border-t border-white/10 text-xs">
             <div className="flex items-center justify-between">
               <span className="text-slate-300 flex items-center gap-1.5">
-                <Zap className="w-3.5 h-3.5 text-launch-cyan" /> Jito MEV Bundle + SWQoS
+                <Zap className="w-3.5 h-3.5 text-launch-cyan" /> Optional routing (unavailable in preview)
               </span>
               <div className="flex items-center gap-2">
                 <input
                   type="checkbox"
                   checked={useJito}
+                  disabled={process.env.NEXT_PUBLIC_ENABLE_LIVE_TRADING !== "true"}
                   onChange={(e) => setUseJito(e.target.checked)}
                   className="accent-cyan-400 w-4 h-4"
                 />
                 <input
                   type="checkbox"
                   checked={useSwqos}
+                  disabled={process.env.NEXT_PUBLIC_ENABLE_LIVE_TRADING !== "true"}
                   onChange={(e) => setUseSwqos(e.target.checked)}
                   className="accent-violet-400 w-4 h-4"
                 />
@@ -496,7 +498,7 @@ export function TradingTerminal({ pool: initialPool }: { pool: TokenPoolSummary 
           </div>
 
           <button
-            disabled={submitting}
+            disabled={submitting || process.env.NEXT_PUBLIC_ENABLE_LIVE_TRADING !== "true" || pool.dataOrigin !== "verified-onchain"}
             onClick={handleSubmitOrder}
             className={`w-full py-3.5 rounded-xl text-sm uppercase tracking-wider font-extrabold transition disabled:opacity-50 ${
               side === "buy" ? "launch-cta" : "bg-launch-sell text-white hover:brightness-110"
@@ -504,7 +506,9 @@ export function TradingTerminal({ pool: initialPool }: { pool: TokenPoolSummary 
           >
             {submitting
               ? "Awaiting Wallet Signature..."
-              : `Sign & ${side === "buy" ? "Buy" : "Sell"} $${pool.symbol}`}
+              : process.env.NEXT_PUBLIC_ENABLE_LIVE_TRADING !== "true" || pool.dataOrigin !== "verified-onchain"
+                ? "Trading unavailable in preview"
+                : `Sign & ${side === "buy" ? "Buy" : "Sell"} $${pool.symbol}`}
           </button>
 
           {execStatus && (
