@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Navbar, type ActiveTab } from "@/components/Navbar";
 import { DiscoveryBoard } from "@/components/DiscoveryBoard";
 import { TradingTerminal } from "@/components/TradingTerminal";
@@ -10,6 +10,10 @@ import { INITIAL_POOLS, type TokenPoolSummary } from "@/lib/mockData";
 
 export default function HomePage() {
   const [activeTab, setActiveTab] = useState<ActiveTab>("discovery");
+  useEffect(() => {
+    const tab = new URLSearchParams(window.location.search).get("tab");
+    if (tab === "terminal" || tab === "studio" || tab === "vault") setActiveTab(tab);
+  }, []);
   const [selectedPool, setSelectedPool] = useState<TokenPoolSummary>(INITIAL_POOLS[0]);
 
   const handleOpenTerminal = (pool: TokenPoolSummary) => {

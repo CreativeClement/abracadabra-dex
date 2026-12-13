@@ -57,7 +57,8 @@ export async function GET(request: NextRequest) {
     return NextResponse.json({ error: (error as Error).message }, { status: 400 });
   }
 
-  const search = (params.get("search") ?? "").trim().toLowerCase();
+  // Solana addresses are case-sensitive base58 strings.
+  const search = (params.get("search") ?? "").trim();
   if (search.length > 100) return NextResponse.json({ error: "Search is too long" }, { status: 400 });
   const venues = new Set([
     ...params.getAll("venues[]"),

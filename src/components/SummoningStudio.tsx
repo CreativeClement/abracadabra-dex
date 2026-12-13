@@ -31,6 +31,20 @@ export function SummoningStudio() {
   const [submitting, setSubmitting] = useState(false);
   const [result, setResult] = useState<{ ok: boolean; msg: string; sig?: string; mint?: string } | null>(null);
 
+  const detailsValid = !!name.trim() && !!symbol.trim() && new TextEncoder().encode(name.trim()).length <= 32 &&
+    new TextEncoder().encode(symbol.trim()).length <= 10;
+  const [networkStatus,setNetworkStatus] = useState("");
+  const [checking,setChecking] = useState(false);
+  const checkNetwork = async () => {
+    setChecking(true);
+    try {
+      await verifyDevnetLaunchReadiness(connection, WSOL_MINT);
+      setNetworkStatus("Program and configuration checks passed. Lifecycle verification is separate.");
+    } catch (e) {
+      setNetworkStatus(e instanceof Error ? e.message : "Devnet check unavailable.");
+    } finally { setChecking(false); }
+  };
+
   const handleSummon = async () => {
     if (process.env.NEXT_PUBLIC_ENABLE_LIVE_TRADING !== "true") {
       setResult({ ok: false, msg: "Preview only: launches are disabled until Devnet program and custody verification passes." });
@@ -45,8 +59,8 @@ export function SummoningStudio() {
     setResult(null);
 
     try {
-      if (!name.trim() || name.length > 32 || !symbol.trim() || symbol.length > 10) {
-        throw new Error("Enter a token name of 1–32 characters and a symbol of 1–10 characters.");
+      if (!detailsValid) {
+        throw new Error("Enter a name up to 32 bytes and a symbol up to 10 bytes.");
       }
       if (uri.trim()) {
         throw new Error("Metadata URI is not supported by the deployed launch program yet.");
@@ -134,8 +148,9 @@ export function SummoningStudio() {
           baseMint: baseMintKp.publicKey,
           quoteMint: WSOL_MINT,
           treasury,
-          name,
-          symbol,
+          programId: readiness.programId,
+          name: name.trim(),
+          symbol: symbol.trim(),
           uri,
           launchMode: launchMode === "SafeLaunch" ? LaunchMode.SafeLaunch : LaunchMode.Unverified,
           targetDex: TargetDex.RaydiumCpmm,
@@ -217,7 +232,7 @@ export function SummoningStudio() {
           [2, "Launch rules", "Curve and vesting"],
           [3, "Review", "Check before signing"],
         ].map(([stepNumber, title, detail]) => (
-          <button type="button" key={stepNumber} onClick={() => setStep(stepNumber as 1 | 2 | 3)} className={`ritual-step flex items-center gap-3 rounded-xl px-3 py-3 text-left ${step === stepNumber ? "border-launch-cyan/60 bg-launch-cyan/10" : ""}`} aria-current={step === stepNumber ? "step" : undefined}>
+          <button type="button" key={stepNumber} disabled={stepNumber !== 1 && !detailsValid} onClick={() => setStep(stepNumber as 1 | 2 | 3)} className={`ritual-step flex items-center gap-3 rounded-xl px-3 py-3 text-left disabled:opacity-40 ${step === stepNumber ? "border-launch-cyan/60 bg-launch-cyan/10" : ""}`} aria-current={step === stepNumber ? "step" : undefined}>
             <span className="font-mono text-sm font-bold text-launch-cyan">0{stepNumber}</span>
             <div><div className="text-xs font-bold text-white">{title}</div><div className="text-[11px] text-slate-400">{detail}</div></div>
           </button>
@@ -256,7 +271,8 @@ export function SummoningStudio() {
         </div>
       </div>
       <p className="text-xs text-amber-200 rounded-xl border border-amber-400/20 bg-amber-400/5 p-3">Token name and symbol are a setup draft. On-chain display metadata is not implemented yet, so wallets may show the mint address.</p>
-      <div className="flex justify-end"><button type="button" onClick={() => setStep(2)} disabled={!name.trim() || !symbol.trim()} className="launch-cta rounded-xl px-5 py-2.5 text-sm disabled:opacity-40">Continue to launch rules →</button></div>
+      {!detailsValid && <p role="alert" className="text-xs text-rose-300">Enter a name up to 32 UTF-8 bytes and a ticker up to 10 bytes.</p>}
+      <div className="flex justify-end"><button type="button" onClick={() => setStep(2)} disabled={!detailsValid} className="launch-cta rounded-xl px-5 py-2.5 text-sm disabled:opacity-40">Continue to launch rules →</button></div>
       </section>}
 
       {step === 2 && <section className="space-y-5" aria-label="Launch rules">
@@ -289,14 +305,14 @@ export function SummoningStudio() {
           {(["VirtualXYK", "Piecewise"] as const).map((c) => (
             <button
               key={c}
-              onClick={() => setCurveType(c)}
+              onClick={() => { setCurveType(c); setSlot0BuySol(0); }}
               className={`w-full py-2 rounded-lg font-mono border ${
                 curveType === c
                   ? "bg-launch-cyan/20 border-launch-cyan text-white font-bold"
                   : "border-white/10 text-slate-400"
               }`}
             >
-              {c === "Piecewise" ? "Piecewise (8 Segments)" : "Virtual X·Y = K"}
+              {c === "Piecewise" ? "Piecewise (4 segments)" : "Virtual X·Y = K"}
             </button>
           ))}
         </div>
@@ -323,6 +339,7 @@ export function SummoningStudio() {
               type="range"
               min={1}
               max={5}
+              disabled={launchMode !== "SafeLaunch"}
               step={0.5}
               value={bondSol}
               onChange={(e) => setBondSol(Number(e.target.value))}
@@ -348,12 +365,12 @@ export function SummoningStudio() {
           <label className="space-y-2">
             <div className="flex justify-between">
               <span className="text-slate-400">Slot-0 Escrow Buy</span>
-              <span className="text-white">{slot0BuySol.toFixed(2)} SOL (≤5% total)</span>
+              <span className="text-white">{slot0BuySol.toFixed(2)} SOL (includes 4% allocation in cap)</span>
             </div>
             <input
               type="range"
               min={0}
-              max={0.8}
+              max={curveType === "VirtualXYK" ? 0.30 : 0.70}
               step={0.05}
               value={slot0BuySol}
               onChange={(e) => setSlot0BuySol(Number(e.target.value))}
@@ -372,8 +389,12 @@ export function SummoningStudio() {
       </dl>
       <p className="rounded-xl border border-amber-400/25 bg-amber-400/5 p-3 text-xs text-amber-100">This is a setup preview. The public Devnet program and launch flow have not been verified, so no wallet signature or transaction will be requested.</p>
 
+      <div className="flex flex-wrap items-center gap-3 text-sm">
+        <button type="button" className="profile-secondary" onClick={checkNetwork} disabled={checking}>{checking ? "Checking…" : "Check Devnet readiness"}</button>
+        <span role="status" className="text-slate-300">{networkStatus}</span>
+      </div>
       <button
-        disabled={submitting || process.env.NEXT_PUBLIC_ENABLE_LIVE_TRADING !== "true"}
+        disabled={submitting || !detailsValid || process.env.NEXT_PUBLIC_ENABLE_LIVE_TRADING !== "true"}
         onClick={handleSummon}
         className="w-full py-3.5 rounded-xl text-sm uppercase tracking-wider launch-cta disabled:opacity-50"
       >
