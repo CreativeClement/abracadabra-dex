@@ -41,7 +41,10 @@ export function solLamports(usd: number, feed: {id:string;price:{price:string;co
 }
 
 async function solPrice(usd: number) {
-  const response = await fetch("https://hermes.pyth.network/v2/updates/price/latest?ids[]="+solFeed, {
+  const apiKey = process.env.PYTH_API_KEY;
+  if (!apiKey) throw new ProfileError("SOL pricing is unavailable. Select Devnet USDC.");
+  const response = await fetch("https://pyth.dourolabs.app/hermes/v2/updates/price/latest?ids%5B%5D="+solFeed, {
+    headers:{Authorization:"Bearer "+apiKey}, redirect:"error",
     cache:"no-store", signal:AbortSignal.timeout(5000),
   });
   if (!response.ok) throw new ProfileError("Price feed unavailable.");

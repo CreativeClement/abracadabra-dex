@@ -14,6 +14,10 @@ For a private staging deployment, apply `migrations/005_devnet_profiles.sql` to 
 
 The browser requests `POST /api/profile/quote`, verifies the transfer before signing, and submits the signature and original draft to `POST /api/profile/verify`. The server requires either a valid native creator signature or an exact finalized transaction, then stores a unique receipt and the profile in one PostgreSQL statement. `GET /api/profile/published?mint=...` returns the Devnet listing. A local test database and fixtures cover receipt handling. Public Devnet payments and hosted storage still require staging verification.
 
+SOL quotes additionally require a server-only `PYTH_API_KEY` for the [Pyth Hermes latest price endpoint](https://docs.pyth.network/api-reference/hermes/latest-price-updates). Stale, missing or uncertain prices stop SOL quote creation. USDC testing is independent of this feed.
+
+To test the actual SOL transfer verifier, start a disposable local Solana validator on port 18931 with its local faucet enabled, then run `pnpm exec tsx tests/local-profile-payment.ts`. The script generates temporary keys and accepts only the loopback endpoint. It does not exercise the hosted checkout service.
+
 ## Build
 
 Node 22 or later and pnpm 9.15.4 are expected.
