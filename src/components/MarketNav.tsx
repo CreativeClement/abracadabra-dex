@@ -9,12 +9,12 @@ import {
   Droplets,
   Sparkles,
 } from "lucide-react";
-import { MagicHatRabbitSvg } from "./BrandEmblem";
+import { PrestoFamiliarSvg } from "./PrestoFamiliar";
 
 const destinations = [
   ["/screener", "Markets", Compass],
   ["/swap", "Swap", ArrowLeftRight],
-  ["/launches", "New pools", Sparkles],
+  ["/launches", "Launchpad", Sparkles],
   ["/earn", "Earn", Droplets],
   ["/exit-lab", "Trade Lab", ChartNoAxesCombined],
   ["/multicharts", "Charts", CandlestickChart],
@@ -27,7 +27,7 @@ export function MarketNav() {
     <header className="border-b border-white/10 bg-[#080d1c]/95">
       <div className="mx-auto flex max-w-[1480px] flex-wrap items-center justify-between gap-3 px-4 py-3 lg:flex-nowrap">
         <a className="flex items-center gap-2 text-lg font-extrabold tracking-tight" href="/">
-          <MagicHatRabbitSvg size={41} /> Abracadabra{" "}
+          <PrestoFamiliarSvg size={41} /> Abracadabra{" "}
           <span className="text-xs tracking-widest text-launch-cyan">DEX</span>
         </a>
         <nav

@@ -10,7 +10,8 @@ Choose **True Names** in a screener row to freeze the current page while inspect
 
 1. Check the full mint and the snapshot time. Adjust entry, position size, stop, target and loss budget.
 2. Set the liquidity reduction and exclude the largest pool. Compare the modeled stop and gap outcomes. **Size to budget** searches for the largest position satisfying the modeled stop loss.
-3. **Save plan** stores the snapshot in the browser's Spellbook. Export CSV includes inputs, fee assumptions, exit scenarios and pool allocations. The swap link opens a separate Jupiter workflow. No amount or approval transfers from the plan.
+3. Expand **Exit ladder** to compare taking profits in stages with recovering the initial cost at twice the entry price. Change the assumed peak to see which sales would happen.
+4. **Save plan** stores the base plan and snapshot in the browser's Spellbook. Export CSV includes inputs, fee assumptions, exit scenarios and pool allocations. Ladder edits stay in the current view and are omitted from saved plans and CSV files. The swap link opens a separate Jupiter workflow. No amount or approval transfers from the plan.
 
 ## Model assumptions
 
@@ -21,6 +22,16 @@ Choose **True Names** in a screener row to freeze the current page while inspect
 - Maximum position uses a cent-level search for the largest cost basis within the requested loss at the stated stop. Exit cost limit is a separate calculation at entry. It includes assumed fees and impact. No sale is triggered and there is no guaranteed maximum loss.
 - DexScreener returns a potentially incomplete, cached view. Rows must be for Solana, match the full case-sensitive base mint, have a distinct valid pool address and positive reported USD liquidity. The reference is the liquidity-weighted median of usable USD prices. Only the public mint is sent to the provider. Browser retrieval time is not an on-chain timestamp. The user can edit all assumed fees, which start at 30 basis points.
 - Concentrated ranges, route availability, quote conversion, transfer restrictions, taxes, changing token prices and execution costs can make real results very different. Even with a small modeled loss, all funds may be at risk.
+
+### Exit ladder
+
+Set two increasing targets above entry, the percentage of the **original** position to sell at each, a peak and a trailing distance. The percentages can total at most 100%. The scenario assumes a rise to the peak followed by a decline. It skips targets above the peak and sells the remaining tokens at the peak price multiplied by one minus the trailing fraction.
+
+For example, sell 30% at 2.5× and 40% at 6× with a 20% trail. A peak of 4× reaches only the first target. The remaining 70% exits at 3.2× in the model. **Cost still at risk** is the original position cost less net proceeds from reached targets, floored at zero. The final P&L also includes the assumed trailing sale.
+
+**Use 2× recovery** finds the smallest share that would repay the original cost at twice the entry price after modeled fees and impact. It rounds up to a whole basis point of the position. Selling half usually falls short. With thin liquidity even selling everything may fall short, in which case the preset is unavailable.
+
+Each sale uses the same stressed USD pool depth at its own price. Earlier fills do not deplete later reserves in this calculation. The page does no price tracking and places no orders. Gaps, partial fills, changing depth and failed transactions can invalidate the result.
 
 ## Archived development simulations
 
@@ -48,4 +59,4 @@ pnpm build
 pnpm start
 ```
 
-For a live version, campaign records and creator history would need verifiable sources, plus reviewed and deployed programs for custody, allocations, vesting, refunds and LP releases. Local state must never authorize a transfer.
+The separate [Launchpad](README.md#launchpad) uses wallet-signed mainnet issuance, provider funding links, Raydium account checks and a limited window of finalized wallet history. Protected Abracadabra launches remain gated. The archived ledger supplies none of these records. Local practice balances and simulated receipts must never authorize a transfer.

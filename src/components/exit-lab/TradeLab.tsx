@@ -20,6 +20,7 @@ import { planTrade } from "../../lib/exit-lab/planner";
 import { fetchMarket, validMint, type Market } from "../../lib/exit-lab/exit-markets";
 import { makeReport } from "../../lib/exit-lab/exit-report";
 import { PoolMix, type MixPool } from "./PoolMix";
+import { ExitLadder } from "./ExitLadder";
 import { Payoff } from "./Payoff";
 import { Coin, Dialog, Field, usd, num, pct, price, pretty, shortUsd } from "./shared";
 
@@ -553,6 +554,7 @@ export function TradeLab({ initialMint = SOL }: { initialMint?: string }) {
               Save plan
             </button>
           </div>
+          <ExitLadder key={m.mint} market={params} />
           <section className="lab-card lab-depth">
             <div className="lab-row">
               <div>

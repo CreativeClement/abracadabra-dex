@@ -202,7 +202,7 @@ export function OpeningBoard() {
                   >
                     Pool <ArrowUpRight size={13} />
                   </a>
-                  <a href={"/exit-lab?mint=" + row.mintAddress}>Trade Lab</a>
+                  {/raydium/i.test(row.venueName) ? <a href={"/launches?tab=locks&pool="+row.poolAddress}>Vault</a> : <a href={"/exit-lab?mint=" + row.mintAddress}>Trade Lab</a>}
                   <a className="op-swap" href={"/swap?mint=" + row.mintAddress}>
                     Swap
                   </a>
@@ -221,8 +221,7 @@ export function OpeningBoard() {
           value. Opening a swap uses the base mint and may route through a different pool.
         </p>
         <p>
-          Pool listings do not establish creator identity, developer history or liquidity locks. Native
-          pre-launch pledges and creator locks are unavailable.
+          Pool listings do not establish creator identity, developer history or liquidity locks. Use Sealed Vault to check Raydium CPMM positions and Presto Radar to inspect a public wallet.
         </p>
       </details>
     </main>

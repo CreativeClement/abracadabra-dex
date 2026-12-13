@@ -185,10 +185,10 @@ export function ScreenerTable() {
         </div>
         <div className="relative flex flex-wrap items-center gap-3">
           <a
-            href="/exit-lab"
+            href="/launches"
             className="rounded-xl border border-white/20 px-4 py-3 text-sm font-semibold hover:bg-white/5"
           >
-            Trade Lab
+            Launchpad
           </a>
           <a href="/swap" className="launch-cta flex items-center gap-2 rounded-xl px-5 py-3 text-sm">
             Swap <ArrowUpRight size={16} />
@@ -396,6 +396,9 @@ export function ScreenerTable() {
                   <span className="rounded-md border border-white/15 px-2 py-1 text-slate-200">
                     {row.venueName}
                   </span>
+                  {/raydium/i.test(row.venueName) && (
+                    <a href={"/launches?tab=locks&pool="+row.poolAddress} className="mt-2 block whitespace-nowrap text-[11px] text-violet-300 hover:underline">Check LP vault →</a>
+                  )}
                   <a className="mt-2 block whitespace-nowrap text-[11px] text-launch-cyan hover:underline" href={`/enhanced-data?network=mainnet-beta&mint=${encodeURIComponent(row.mintAddress)}`}>Token profile →</a>
                 </td>
                 <td className="p-3 text-right font-mono">{formatMicroPrice(row.priceUsd)}</td>

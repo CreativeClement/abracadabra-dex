@@ -2,7 +2,7 @@
 
 import { useId } from "react";
 
-/** Original vector familiar for AbraCadabra's sample observatory. */
+/** Original vector familiar for AbraCadabra's observatory. */
 export function PrestoFamiliarSvg({ size = 64 }: { size?: number }) {
   const id = useId().replace(/:/g, "");
   const sky = `${id}-sky`;
