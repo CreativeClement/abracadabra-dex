@@ -262,7 +262,7 @@ export function DiscoveryBoard({
         <div className="p-3.5 rounded-xl bg-launch-sell/10 border border-launch-sell/35 flex items-center gap-2.5 text-xs text-rose-200">
           <AlertTriangle className="w-4 h-4 text-launch-sell shrink-0" />
           <span>
-            <strong>Quarantine Zone:</strong> Unverified pools skip CreatorEscrow SOL bond requirements or triggered 3-hop Sybil funding cluster alerts (&gt;10% supply). Trade with strict size limits.
+            <strong>Sample quarantine view:</strong> These example pools illustrate risk labels. No live Sybil scan, bond check, or trading decision is available here.
           </span>
         </div>
       )}

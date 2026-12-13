@@ -437,9 +437,9 @@ export function TradingTerminal({ pool: initialPool }: { pool: TokenPoolSummary 
               </span>
             </div>
             <div className="flex justify-between">
-              <span className="text-slate-400">Anti-Bundle Guard</span>
+              <span className="text-slate-400">Sample transaction cap calculation</span>
               <span className={liveQuote.exceedsTxCap && decaySlots > 0 ? "text-launch-sell font-bold" : "text-launch-buy"}>
-                {liveQuote.exceedsTxCap && decaySlots > 0 ? "EXCEEDS 0.50% TX CAP" : "PASS (≤0.50%/Tx • ≤1.50%/Slot)"}
+                {liveQuote.exceedsTxCap && decaySlots > 0 ? "Sample amount exceeds 0.50% cap" : "Within sample cap; no on-chain check"}
               </span>
             </div>
           </div>
