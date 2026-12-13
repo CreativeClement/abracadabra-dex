@@ -26,16 +26,22 @@ export interface ScreenerRow {
 
 export interface ScreenerResponse {
   rows: ScreenerRow[];
-  source: "geckoterminal";
+  source: "geckoterminal" | "dexscreener";
   asOf: string;
   page: number;
   timeframe: ScreenerTimeframe;
   venueCounts: Record<string, number>;
-  coverage: "public-trending-page" | "public-search-page";
+  coverage: "public-trending-page" | "public-search-page" | "curated-solana-pools";
+  /** True when an automatic lookup used the secondary provider. */
+  fallback?: boolean;
+  hasNextPage?: boolean;
 }
 
 export function parseCompactNumber(value: string): number | null {
-  const match = value.trim().toLowerCase().match(/^(\d+(?:\.\d+)?)\s*([kmb])?$/);
+  const match = value
+    .trim()
+    .toLowerCase()
+    .match(/^(\d+(?:\.\d+)?)\s*([kmb])?$/);
   if (!match) return null;
   const scale = match[2] === "k" ? 1e3 : match[2] === "m" ? 1e6 : match[2] === "b" ? 1e9 : 1;
   const result = Number(match[1]) * scale;

@@ -1,0 +1,336 @@
+.op-board {
+  max-width: 1480px;
+  margin: 0 auto;
+  padding: 32px 24px 40px;
+  font-size: 14px;
+  color: #edf4ff;
+  --op-line: #a6baff23;
+  --op-dim: #a0b1cc;
+  --op-sky: #66dafa;
+}
+.op-board :is(button, input, select, a, summary):focus-visible {
+  outline: 2px solid var(--op-sky);
+  outline-offset: 3px;
+}
+.op-heading,
+.op-tools,
+.op-source,
+.op-source div,
+.op-actions,
+.op-board button,
+.op-tools label,
+.op-board a,
+.op-details summary {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.op-heading,
+.op-source {
+  justify-content: space-between;
+  flex-wrap: wrap;
+}
+.op-heading {
+  margin-bottom: 24px;
+}
+.op-heading h1 {
+  font-weight: 720;
+  font-size: clamp(28px, 3vw, 38px);
+  letter-spacing: -1.3px;
+  line-height: 1.18;
+}
+.op-heading p {
+  font-size: 14px;
+  color: var(--op-dim);
+  margin-top: 8px;
+  line-height: 1.5;
+}
+.op-board button,
+.op-tools select,
+.op-tools label {
+  color: #dce8ff;
+  font-size: 13px;
+  line-height: 20px;
+  padding: 10px 13px;
+  background: #0b1325;
+  border: 1px solid #304060;
+  border-radius: 10px;
+}
+.op-board button,
+.op-tools select,
+.op-details summary {
+  cursor: pointer;
+}
+.op-board button {
+  color: var(--op-sky);
+  font-weight: 600;
+  background: #21ccfa0e;
+  border-color: #21ccfa45;
+}
+.op-board button:hover,
+.op-tools select:hover,
+.op-tools label:focus-within {
+  border-color: var(--op-sky);
+}
+.op-board button:disabled {
+  opacity: 0.7;
+  cursor: wait;
+}
+.op-panel {
+  border: 1px solid var(--op-line);
+  border-radius: 17px;
+  background: linear-gradient(154deg, #111f39, #0b1223 37%);
+  overflow: hidden;
+}
+.op-tools {
+  padding: 19px 22px 10px;
+  flex-wrap: wrap;
+}
+.op-tools label {
+  flex: 1;
+  min-width: 205px;
+  color: var(--op-dim);
+}
+.op-tools input {
+  background: none;
+  color: white;
+  width: 100%;
+  min-width: 0;
+  outline: none !important;
+}
+.op-tools input::placeholder {
+  color: #94a4c1;
+}
+.op-tools select {
+  color-scheme: dark;
+}
+.op-source {
+  padding: 9px 22px 18px;
+  font-size: 12px;
+  color: var(--op-dim);
+}
+.op-source div {
+  flex-wrap: wrap;
+  gap: 7px;
+}
+.op-source strong {
+  color: #e2eeff;
+  font-weight: 600;
+}
+.op-source svg {
+  color: var(--op-sky);
+}
+.op-alert,
+.op-empty {
+  margin: 12px 22px 19px;
+  line-height: 1.6;
+  font-size: 13px;
+  color: #ffdc99;
+}
+.op-empty {
+  text-align: center;
+  color: #c5d7f2;
+  padding: 40px 0;
+}
+.op-cols {
+  display: grid;
+  grid-template-columns: minmax(146px, 1.2fr) minmax(105px, 0.9fr) minmax(140px, 1fr) minmax(
+      110px,
+      0.9fr
+    ) minmax(110px, 0.9fr) minmax(96px, 0.8fr) 215px;
+  gap: 12px;
+  padding: 14px 22px;
+  align-items: center;
+  border-top: 1px solid var(--op-line);
+}
+.op-cols:hover {
+  background: #92c9ff04;
+}
+.op-cols > *,
+.op-number {
+  min-width: 0;
+}
+.op-labels {
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--op-dim);
+  background: #060c1a77;
+  padding-block: 10px;
+}
+.op-labels span:nth-child(n + 4),
+.op-number {
+  text-align: right;
+}
+.op-pair b,
+.op-venue span {
+  display: block;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.op-pair b span {
+  font-weight: 500;
+  color: var(--op-dim);
+}
+.op-board a {
+  display: inline-flex;
+  gap: 3px;
+  color: var(--op-sky);
+  text-decoration: none;
+}
+.op-board a:hover {
+  color: #fff;
+}
+.op-pair a,
+.op-time,
+.op-number {
+  font-family: ui-monospace, Consolas, monospace;
+  font-size: 13px;
+  letter-spacing: -0.35px;
+  overflow-wrap: anywhere;
+}
+.op-pair a {
+  font-size: 12px;
+  color: var(--op-dim);
+}
+.op-venue span {
+  background: #9282ff13;
+  color: #c3b6fc;
+  padding: 4px 8px;
+  border-radius: 7px;
+  font-size: 12px;
+  width: fit-content;
+  max-width: 100%;
+}
+.op-time {
+  color: #c9d6ed;
+}
+.op-cols small {
+  display: none;
+}
+.op-actions {
+  justify-content: end;
+  gap: 17px;
+  font-size: 13px;
+}
+.op-actions a:first-child {
+  color: #c5cfeb;
+}
+.op-actions .op-swap {
+  background: #22d1f814;
+  color: var(--op-sky);
+  padding: 7px 13px;
+  border: 1px solid #22d1f83b;
+  border-radius: 8px;
+  font-weight: 600;
+}
+.op-actions .op-swap:hover {
+  background: #22d1f825;
+}
+.op-details {
+  color: var(--op-dim);
+  font-size: 13px;
+  line-height: 1.6;
+  margin-top: 21px;
+}
+.op-details summary {
+  list-style: none;
+  font-weight: 600;
+  color: #d9e9ff;
+  gap: 8px;
+  width: fit-content;
+}
+.op-details p {
+  margin-top: 5px;
+}
+.op-details summary::-webkit-details-marker {
+  display: none;
+}
+.op-details[open] summary svg:last-child {
+  transform: rotate(180deg);
+}
+@media (max-width: 1100px) {
+  .op-labels {
+    display: none;
+  }
+  .op-list {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .op-cols {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    padding: 18px;
+    gap: 12px 8px;
+  }
+  .op-cols:nth-child(even) {
+    border-right: 1px solid var(--op-line);
+  }
+  .op-pair {
+    grid-column: span 2;
+  }
+  .op-venue span {
+    margin-left: auto;
+  }
+  .op-time,
+  .op-actions {
+    grid-column: 1/-1;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .op-cols small {
+    display: block;
+    font:
+      12px Arial,
+      sans-serif;
+    letter-spacing: 0;
+    color: var(--op-dim);
+    margin-bottom: 5px;
+  }
+  .op-number {
+    text-align: left;
+  }
+  .op-actions {
+    padding-top: 13px;
+    border-top: 1px solid var(--op-line);
+  }
+  .op-actions a {
+    padding-block: 5px;
+  }
+}
+@media (max-width: 740px) {
+  .op-board {
+    padding: 23px 15px;
+  }
+  .op-list {
+    display: block;
+  }
+  .op-cols:nth-child(even) {
+    border-right: none;
+  }
+  .op-tools label {
+    flex-basis: 100%;
+  }
+  .op-tools select {
+    flex: 1;
+    min-width: 0;
+    padding-inline: 6px;
+    font-size: 12px;
+  }
+  .op-source div span {
+    flex-basis: 100%;
+  }
+  .op-tools,
+  .op-source,
+  .op-cols {
+    padding-inline: 14px;
+  }
+  .op-heading {
+    gap: 16px;
+    margin-bottom: 18px;
+  }
+  .op-time,
+  .op-number {
+    font-size: 12px;
+  }
+}

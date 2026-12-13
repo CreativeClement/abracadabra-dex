@@ -25,7 +25,7 @@ type Props = {
   onWatch: (address: string) => void;
   onBack: () => void;
   asOf?: string;
-  sample?: boolean;
+  provider: string;
 };
 
 const colors = ["#52e3ff", "#b194ff", "#ff92bb", "#ffd26e", "#67edb0", "#96adff"];
@@ -82,13 +82,7 @@ function CopyButton({ value, what }: { value: string; what: string }) {
     }
   }
   return (
-    <button
-      type="button"
-      className="tn-copy"
-      aria-label={"Copy " + what}
-      title={"Copy " + what}
-      onClick={copy}
-    >
+    <button type="button" className="tn-copy" aria-label={"Copy " + what} title={"Copy " + what} onClick={copy}>
       {msg === "Copied" ? <Check size={15} /> : <Copy size={15} />}
       <span role="status">{msg}</span>
     </button>
@@ -342,10 +336,9 @@ function Comparison({
   const value = groups[selected].mint;
   const valid = validAddress(ref);
   const same = value === ref;
-  const diff = Array.from(
-    { length: Math.max(value.length, ref.length) },
-    (_, i) => value[i] !== ref[i],
-  ).filter(Boolean).length;
+  const diff = Array.from({ length: Math.max(value.length, ref.length) }, (_, i) => value[i] !== ref[i]).filter(
+    Boolean,
+  ).length;
   return (
     <div className="tn-compare">
       <div className="tn-row">
@@ -400,7 +393,7 @@ function Comparison({
   );
 }
 
-function Pools({ group, sample, symbol }: { group: MintGroup; sample: boolean; symbol: string }) {
+function Pools({ group, symbol }: { group: MintGroup; symbol: string }) {
   const [open, setOpen] = useState("");
   return (
     <div className="tn-pools">
@@ -430,18 +423,16 @@ function Pools({ group, sample, symbol }: { group: MintGroup; sample: boolean; s
                 <CopyButton what="pool address" value={p.poolAddress} />
               </div>
               <Address value={p.poolAddress} />
-              {!sample && (
-                <a
-                  href={
-                    "/multicharts?pool=" +
-                    encodeURIComponent(p.poolAddress) +
-                    "&symbol=" +
-                    encodeURIComponent(symbol)
-                  }
-                >
-                  Open in Multicharts <ArrowUpRight size={14} />
-                </a>
-              )}
+              <a
+                href={
+                  "/multicharts?pool=" +
+                  encodeURIComponent(p.poolAddress) +
+                  "&symbol=" +
+                  encodeURIComponent(symbol)
+                }
+              >
+                Open in Multicharts <ArrowUpRight size={14} />
+              </a>
             </div>
           )}
         </div>
@@ -450,7 +441,7 @@ function Pools({ group, sample, symbol }: { group: MintGroup; sample: boolean; s
   );
 }
 
-export function TrueNames({ rows, initialMint, watchlist, onWatch, onBack, sample = false, asOf }: Props) {
+export function TrueNames({ rows, initialMint, watchlist, onWatch, onBack, provider, asOf }: Props) {
   const [symbol, setSymbol] = useState(() =>
     ticker(rows.find((r) => r.mintAddress === initialMint)?.symbol || ""),
   );
@@ -490,8 +481,7 @@ export function TrueNames({ rows, initialMint, watchlist, onWatch, onBack, sampl
       setPinned(lookalike?.mint || group.mint);
       setActive(next);
     }
-    if (window.matchMedia("(max-width: 850px)").matches)
-      inspector.current?.scrollIntoView({ block: "start" });
+    if (window.matchMedia("(max-width: 850px)").matches) inspector.current?.scrollIntoView({ block: "start" });
   }
   function changeSymbol(next: string) {
     const first = groupMints(rows, next)[0]?.mint;
@@ -515,7 +505,6 @@ export function TrueNames({ rows, initialMint, watchlist, onWatch, onBack, sampl
           <h1 ref={title} tabIndex={-1}>
             True Names
           </h1>
-          {sample && <p><strong>Fictional example · separate practice watchlist</strong></p>}
           <p>One ticker can belong to different tokens. Select a mint to compare addresses and pools.</p>
         </div>
         <label className="tn-picker tn-menu">
@@ -558,12 +547,13 @@ export function TrueNames({ rows, initialMint, watchlist, onWatch, onBack, sampl
             watchlist={watchlist}
             initial={pinned && pinned !== group.mint ? pinned : peer?.mint || "custom"}
           />
-          <Pools key={"p-" + group.mint} group={group} symbol={symbol} sample={sample} />
-          {!sample && (
-            <a className="tn-exit" href={`/exit-lab?mint=${encodeURIComponent(group.mint)}`}>
-              Test exit →
-            </a>
-          )}
+          <Pools key={"p-" + group.mint} group={group} symbol={symbol} />
+          <a className="tn-exit" href={`/exit-lab?mint=${encodeURIComponent(group.mint)}`}>
+            Test exit →
+          </a>
+          <a className="tn-exit" href={`/swap?mint=${encodeURIComponent(group.mint)}`}>
+            Open swap →
+          </a>
         </section>
       </div>
       <footer>
@@ -572,11 +562,7 @@ export function TrueNames({ rows, initialMint, watchlist, onWatch, onBack, sampl
           Matches cover this page only. A star means you saved the mint. It does not verify the token.
         </span>
         <span>
-          {sample
-            ? "Fictional addresses and liquidity"
-            : asOf
-              ? "GeckoTerminal · Snapshot " + new Date(asOf).toLocaleTimeString()
-              : "Current screener results"}
+          {asOf ? provider + " · Snapshot " + new Date(asOf).toLocaleTimeString() : "Current screener results"}
         </span>
       </footer>
     </div>

@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { PublicKey } from "@solana/web3.js";
-import { Navbar } from "@/components/Navbar";
+
 
 type Method = "SOL" | "USDC" | "ABRA";
 const addOns = { spotlight: 49, cto: 25 };
@@ -33,7 +33,6 @@ export default function EnhancedDataPage() {
   const total = base + (spotlight ? addOns.spotlight : 0) + (cto ? addOns.cto : 0);
 
   return <div className="min-h-screen bg-navy-950 text-white">
-    <Navbar activeTab="discovery" onSelectTab={() => { window.location.href = "/"; }} />
     <main className="mx-auto max-w-5xl px-4 py-8 space-y-6">
       <div className="launch-card observatory-hero p-6 sm:p-8 space-y-3">
         <span className="font-mono text-xs uppercase tracking-[0.25em] text-launch-cyan">Enhanced Token Data</span>
@@ -50,7 +49,7 @@ export default function EnhancedDataPage() {
         <h2 className="text-xl font-bold">1. Find your token</h2>
         <label className="block space-y-2 text-sm text-slate-300">Solana token mint address<input value={mint} onChange={(event) => setMint(event.target.value.trim())} spellCheck={false} autoComplete="off" placeholder="Paste the token mint address" className="w-full rounded-xl border border-white/15 bg-navy-950 p-3 font-mono text-sm text-white" /></label>
         {mint && !validAddress(mint) && <p className="text-xs text-rose-300">Enter a valid Solana public key.</p>}
-        <p className="text-xs text-slate-400">Native free eligibility will require an on-chain Abracadabra launch record and creator authorization. This preview does not infer it from a label or a URL.</p>
+        <p className="text-xs text-slate-400">Native free eligibility will require an on-chain Abracadabra launch record and creator authorization. A label or a URL cannot establish eligibility.</p>
         <button type="button" disabled={!validAddress(mint)} onClick={() => setStep(2)} className="launch-cta rounded-xl px-5 py-2.5 text-sm disabled:opacity-40">Continue to profile →</button>
       </section>}
 

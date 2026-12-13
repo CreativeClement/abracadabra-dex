@@ -27,7 +27,7 @@ export function MultichartsWorkspace() {
     setReady(true);
   }, []);
 
-  useEffect(() => { if (ready) localStorage.setItem("abra-multicharts", JSON.stringify(charts)); }, [charts, ready]);
+  useEffect(() => { if (ready) { try { localStorage.setItem("abra-multicharts", JSON.stringify(charts)); } catch { /* Session only. */ } } }, [charts, ready]);
 
   const add = () => {
     const address = poolAddress.trim();
@@ -41,13 +41,13 @@ export function MultichartsWorkspace() {
   return <div className="space-y-5">
     <div className="launch-card observatory-hero p-6 space-y-2"><div className="text-xs font-mono tracking-[0.25em] uppercase text-launch-cyan">The star map</div><h1 className="text-3xl font-extrabold">Multicharts</h1><p className="text-sm text-slate-300">Up to nine real provider candlestick charts. Prices are historical USD pool candles from GeckoTerminal, refreshed on a one-minute cache. No trade is submitted from this view.</p></div>
     <div className="launch-card p-4 flex flex-wrap gap-2 items-center">
-      <input aria-label="Pool address" value={poolAddress} onChange={(event) => setPoolAddress(event.target.value)} placeholder="Paste Solana pool address" className="min-w-[270px] flex-1 rounded-lg border border-white/15 bg-navy-950 px-3 py-2 text-sm" />
+      <input aria-label="Pool address" value={poolAddress} onChange={(event) => setPoolAddress(event.target.value)} placeholder="Paste Solana pool address" className="min-w-0 basis-[270px] flex-1 rounded-lg border border-white/15 bg-navy-950 px-3 py-2 text-sm" />
       <input aria-label="Chart label" value={symbol} onChange={(event) => setSymbol(event.target.value)} placeholder="Symbol" maxLength={16} className="w-28 rounded-lg border border-white/15 bg-navy-950 px-3 py-2 text-sm" />
       <button onClick={add} className="launch-cta rounded-lg px-4 py-2 text-xs">Add chart</button>
       <div className="ml-auto flex gap-1 text-xs"><button aria-pressed={columns === 2} onClick={() => setColumns(2)} className={`rounded-lg px-2.5 py-2 ${columns === 2 ? "bg-launch-violet text-white" : "bg-navy-950 text-slate-400"}`}>2 × 2</button><button aria-pressed={columns === 3} onClick={() => setColumns(3)} className={`rounded-lg px-2.5 py-2 ${columns === 3 ? "bg-launch-violet text-white" : "bg-navy-950 text-slate-400"}`}>3 × 3</button></div>
     </div>
     {error && <p role="alert" className="text-xs text-rose-200">{error}</p>}
     {charts.length === 0 ? <div className="launch-card p-10 text-center text-slate-400">Your star map is empty. Add a pool from the screener or paste its pool address.</div> : <div className={`grid gap-3 ${columns === 2 ? "lg:grid-cols-2" : "md:grid-cols-2 xl:grid-cols-3"}`}>{charts.map((pool) => <LivePoolChart key={pool.poolAddress} pool={pool} onRemove={() => setCharts(charts.filter((item) => item.poolAddress !== pool.poolAddress))} />)}</div>}
-    <p className="text-[11px] text-slate-500">Charts by <a href="https://www.tradingview.com/" target="_blank" rel="noopener noreferrer" className="underline">TradingView Lightweight Charts</a>. Market data by GeckoTerminal. Quick buy is disabled until AbraCadabra trading passes public Devnet verification.</p>
+    <p className="text-[11px] text-slate-500">Charts by <a href="https://www.tradingview.com/" target="_blank" rel="noopener noreferrer" className="underline">TradingView Lightweight Charts</a>. Market data by GeckoTerminal.</p>
   </div>;
 }

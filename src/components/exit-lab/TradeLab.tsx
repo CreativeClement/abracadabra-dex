@@ -2,6 +2,7 @@
 
 import { useState, useEffect, useRef, type CSSProperties } from "react";
 import {
+  ArrowUpRight,
   Gauge,
   ScanSearch,
   ChevronDown,
@@ -23,19 +24,6 @@ import { Payoff } from "./Payoff";
 import { Coin, Dialog, Field, usd, num, pct, price, pretty, shortUsd } from "./shared";
 
 const SOL = "So11111111111111111111111111111111111111112";
-const rabbit: Market = {
-  name: "Arcane Rabbit",
-  symbol: "RABBIT",
-  price: 0.05,
-  mint: "",
-  asOf: "",
-  omitted: 0,
-  pools: [
-    { id: "demo-1", venue: "Raydium", tvl: 84000, quote: "USDC" },
-    { id: "demo-2", venue: "Orca", tvl: 36000, quote: "SOL" },
-    { id: "demo-3", venue: "Meteora", tvl: 20000, quote: "USDC" },
-  ],
-};
 type Setup = {
   market: Market;
   pools: MixPool[];
@@ -48,21 +36,21 @@ type Setup = {
   tolerance: number;
 };
 function prepare(m: Market): Setup {
-  const e = m.price ?? 1;
+  const e = m.price;
   return {
     market: m,
     pools: m.pools.map((p) => ({ ...p, enabled: true, feeBps: 30 })),
     size: "2500",
     budget: "250",
-    entry: m.price ? pretty(e) : "",
-    stop: m.price ? pretty(e * 0.92) : "",
-    target: m.price ? pretty(e * 1.32) : "",
+    entry: e ? pretty(e) : "",
+    stop: e ? pretty(e * 0.92) : "",
+    target: e ? pretty(e * 1.32) : "",
     shock: 50,
     tolerance: 3,
   };
 }
-const stamp = (m: Market) =>
-  m.mint ? "DexScreener" : m === rabbit || m.pools[0]?.id === "demo-1" ? "Sample pools" : "Manual inputs";
+const manual = (m: Market) => m.pools.length === 1 && m.pools[0]?.id === "manual";
+const stamp = (m: Market) => (manual(m) ? "Manual inputs" : "DexScreener");
 function MarketDialog({
   onLoad,
   close,
@@ -75,8 +63,8 @@ function MarketDialog({
   const [mint, set] = useState(seed),
     [busy, wait] = useState(false),
     [error, fail] = useState("");
-  const [custom, tvl] = useState("100000"),
-    [spot, base] = useState("1");
+  const [custom, tvl] = useState(""),
+    [spot, base] = useState("");
   const pending = useRef<AbortController | null>(null);
   useEffect(() => () => pending.current?.abort(), []);
   async function load() {
@@ -95,7 +83,10 @@ function MarketDialog({
   }
   return (
     <Dialog title="Choose a market" close={close}>
-      <p>Look up Solana pools by their exact base mint. Only this public address goes to DexScreener.</p>
+      <p>
+        Enter the exact Solana base mint. Only the public mint address is sent to DexScreener when you load
+        pools.
+      </p>
       <div className="lab-field">
         <span>
           Public mint{" "}
@@ -137,7 +128,8 @@ function MarketDialog({
         {busy ? "Loading pools…" : "Load public pools"}
       </button>
       <hr />
-      <h3>Model a custom pool</h3>
+      <h3>Use your own data for this mint</h3>
+      <p>Enter a price and total pool liquidity in USD. These assumptions stay local and are unverified.</p>
       <div className="lab-pair">
         <Field title="Token price" value={spot} change={base} />
         <Field title="Pool liquidity" value={custom} change={tvl} />
@@ -146,26 +138,24 @@ function MarketDialog({
         className="lab-btn"
         disabled={
           busy ||
+          !validMint(mint.trim()) ||
           !isDecimal(custom) ||
           !isDecimal(spot) ||
           !(+custom >= 1 && +custom <= 1e14 && +spot >= 1e-18 && +spot <= 1e12)
         }
         onClick={() =>
           onLoad({
-            mint: "",
-            symbol: "CUSTOM",
-            name: "Manual market",
+            mint: mint.trim(),
+            symbol: mint.trim().slice(0, 5) + "…" + mint.trim().slice(-5),
+            name: "Manual inputs",
             price: +spot,
             omitted: 0,
-            asOf: "",
-            pools: [{ id: "manual", venue: "Custom pool", quote: "USD", tvl: +custom }],
+            asOf: new Date().toISOString(),
+            pools: [{ id: "manual", venue: "Manual TVL", quote: "USD", tvl: +custom }],
           })
         }
       >
         Use my inputs
-      </button>
-      <button className="lab-text" disabled={busy} onClick={() => onLoad(rabbit)}>
-        Try the RABBIT example
       </button>
     </Dialog>
   );
@@ -179,7 +169,8 @@ function validSetup(p: Setup) {
     typeof p.market.mint === "string" &&
     typeof p.market.name === "string" &&
     typeof p.market.asOf === "string" &&
-    (!p.market.mint || (validMint(p.market.mint) && Number.isFinite(Date.parse(p.market.asOf)))) &&
+    validMint(p.market.mint) &&
+    Number.isFinite(Date.parse(p.market.asOf)) &&
     (p.market.price === null || (Number.isFinite(p.market.price) && p.market.price > 0)) &&
     Number.isSafeInteger(p.market.omitted) &&
     p.market.omitted >= 0 &&
@@ -198,7 +189,7 @@ function validSetup(p: Setup) {
       (v, i) =>
         v &&
         typeof v.id === "string" &&
-        !!v.id.trim() &&
+        (validMint(v.id) || manual(p.market)) &&
         p.market.pools[i]?.id === v.id &&
         p.market.pools[i].venue === v.venue &&
         p.market.pools[i].quote === v.quote &&
@@ -217,15 +208,36 @@ function validSetup(p: Setup) {
 }
 const STORE = "abra:trade-spells:v1";
 const isDecimal = (s: string) => /^([0-9]+\.?[0-9]*|\.[0-9]+)(e[+-]?[0-9]+)?$/i.test(s);
-export function TradeLab({ initialMint }: { initialMint: string }) {
-  const [s, put] = useState(() => prepare(rabbit));
+export function TradeLab({ initialMint = SOL }: { initialMint?: string }) {
+  const [s, put] = useState<Setup | null>(null);
+  const [error, setError] = useState("");
+  const [attempt, retry] = useState(0);
+  const pending = useRef<AbortController | null>(null);
   const [modal, show] = useState<"" | "market" | "spells">("");
   const [saved, save] = useState<Setup[]>([]),
     [note, warn] = useState("");
-  const set = (props: Partial<Setup>) => put((prev) => ({ ...prev, ...props }));
+  const set = (props: Partial<Setup>) => put((prev) => prev && { ...prev, ...props });
   useEffect(() => {
-    if (initialMint) show("market");
-  }, [initialMint]);
+    const request = new AbortController();
+    pending.current = request;
+    put(null);
+    setError("");
+    fetchMarket(initialMint, request.signal).then(
+      (market) => {
+        if (!request.signal.aborted) put(prepare(market));
+      },
+      (cause: Error) => {
+        if (!request.signal.aborted) setError(cause.message);
+      },
+    );
+    return () => request.abort();
+  }, [initialMint, attempt]);
+  function selectPlan(plan: Setup) {
+    pending.current?.abort();
+    put(plan);
+    setError("");
+    show("");
+  }
   useEffect(() => {
     try {
       const z = JSON.parse(localStorage.getItem(STORE) || "[]");
@@ -240,6 +252,101 @@ export function TradeLab({ initialMint }: { initialMint: string }) {
     } catch {
       warn("Storage unavailable. Plans will last for this session only.");
     }
+  }
+  const spellbook = (
+    <button onClick={() => show("spells")} className="lab-btn">
+      <BookOpen size={16} />
+      Spellbook{saved.length ? " · " + saved.length : ""}
+    </button>
+  );
+  const dialogs = (
+    <>
+      {modal === "market" && (
+        <MarketDialog
+          seed={s?.market.mint ?? initialMint}
+          close={() => show("")}
+          onLoad={(next) => selectPlan(prepare(next))}
+        />
+      )}
+      {modal === "spells" && (
+        <Dialog title="Spellbook" close={() => show("")}>
+          <p>
+            Keep up to eight trade plans on this device. Opening one restores its inputs and pool snapshot. No
+            orders or alerts run in the background.
+          </p>
+          {note && <p>{note}</p>}
+          {!saved.length && (
+            <p>Your spellbook is empty. Choose Save plan below the chart to keep a scenario.</p>
+          )}
+          {saved.map((item, i) => (
+            <div className="lab-row lab-saved" key={i}>
+              <button className="lab-link" onClick={() => selectPlan(item)}>
+                <Coin symbol={item.market.symbol} />
+                <span>
+                  <b>
+                    {item.market.symbol} · {usd(+item.size)}
+                  </b>
+                  <small>
+                    Entry {price(+item.entry)} · {item.shock}% removed · {stamp(item.market)}
+                  </small>
+                </span>
+              </button>
+              <button
+                className="lab-icon"
+                aria-label={"Delete plan " + (i + 1)}
+                onClick={() => persist(saved.filter((_, j) => i !== j))}
+              >
+                <Trash2 size={16} />
+              </button>
+            </div>
+          ))}
+        </Dialog>
+      )}
+    </>
+  );
+  if (!s) {
+    const valid = validMint(initialMint);
+    return (
+      <>
+        {dialogs}
+        <div className="lab-title">
+          <div>
+            <h1>Trade Lab</h1>
+            <p>Model an exit using Solana pool data. No order is placed.</p>
+          </div>
+          {spellbook}
+        </div>
+        <section className="lab-card lab-form">
+          <h2>
+            {error
+              ? "Market data unavailable"
+              : initialMint === SOL
+                ? "Loading wrapped SOL…"
+                : "Loading market…"}
+          </h2>
+          {valid && <code>{initialMint}</code>}
+          {error ? (
+            <p role="alert" className="lab-neg">
+              {error}
+            </p>
+          ) : (
+            <p role="status" className="lab-small">
+              Looking up the exact base mint on DexScreener.
+            </p>
+          )}
+          <div className="lab-actions">
+            {error && valid && (
+              <button className="lab-btn" onClick={() => retry((n) => n + 1)}>
+                <RotateCcw size={16} /> Retry
+              </button>
+            )}
+            <button className="lab-btn" onClick={() => show("market")}>
+              <ScanSearch size={16} /> Find mint or enter data
+            </button>
+          </div>
+        </section>
+      </>
+    );
   }
   const { market: m, pools, shock } = s;
   const [entry, stop, target, size, budget] = [s.entry, s.stop, s.target, s.size, s.budget].map(Number);
@@ -259,7 +366,6 @@ export function TradeLab({ initialMint }: { initialMint: string }) {
   const exit = model({ pools: active, size: result ? size : 0, drain, tolerance });
   const max = result?.maxSize ?? 0;
   const within = result && -result.atStop <= budget;
-  const changed = !!s.market.mint;
   function report() {
     if (!result) return;
     const csv = makeReport({
@@ -295,16 +401,23 @@ export function TradeLab({ initialMint }: { initialMint: string }) {
   }
   return (
     <>
+      {dialogs}
       <div className="lab-title">
         <div>
           <h1>Trade Lab</h1>
-          <p>Size a position by the loss you can absorb. Stress-test the exit.</p>
+          <p>Stress-test a hypothetical exit. No orders are placed here.</p>
         </div>
         <div className="lab-actions">
-          <button onClick={() => show("spells")} className="lab-btn">
-            <BookOpen size={16} />
-            Spellbook{saved.length ? " · " + saved.length : ""}
-          </button>
+          {spellbook}
+          {!manual(m) && (
+            <a
+              className="lab-btn"
+              href={"/swap?mint=" + encodeURIComponent(m.mint)}
+              title={"Open swap for " + m.mint}
+            >
+              Open swap <ArrowUpRight size={16} />
+            </a>
+          )}
           <button className="lab-btn" disabled={!result} onClick={report}>
             <Download size={16} />
             Export CSV
@@ -327,16 +440,18 @@ export function TradeLab({ initialMint }: { initialMint: string }) {
           <div className="lab-source">
             {stamp(m)} · {active.length} {active.length === 1 ? "pool" : "pools"} · {shortUsd(depth)} TVL
           </div>
-          {changed && (
-            <details>
-              <summary>Retrieved {new Date(m.asOf).toLocaleString()}</summary>
-              <code>{m.mint}</code>
-              <p>
-                {m.price ? "Reference price " + price(m.price) : "Price unavailable. Set entry manually."} ·{" "}
-                {m.omitted} rows omitted. Provider results may be cached or incomplete.
-              </p>
-            </details>
-          )}
+          <details key={m.asOf} open={m.price === null}>
+            <summary>
+              {manual(m) ? "Entered" : "Retrieved"} {new Date(m.asOf).toLocaleString()}
+            </summary>
+            <code>{m.mint}</code>
+            <p>
+              {m.price ? "Reference price " + price(m.price) : "Price unavailable. Set entry manually."} ·{" "}
+              {manual(m)
+                ? "Price and liquidity provided manually."
+                : m.omitted + " rows omitted. Provider results may be cached or incomplete."}
+            </p>
+          </details>
           <div className="lab-pair">
             <Field title="Position size" value={s.size} change={(size) => set({ size })} />
             <Field title="Loss budget" value={s.budget} change={(budget) => set({ budget })} />
@@ -442,7 +557,7 @@ export function TradeLab({ initialMint }: { initialMint: string }) {
             <div className="lab-row">
               <div>
                 <h2>Exit at entry price</h2>
-                <p>With {shock}% of liquidity removed, with assumed fees and price impact.</p>
+                <p>Includes assumed pool fees and price impact after removing {shock}% of liquidity.</p>
               </div>
               <label>
                 Exit cost limit{" "}
@@ -490,59 +605,11 @@ export function TradeLab({ initialMint }: { initialMint: string }) {
         </>
       )}
       <p className="lab-small">
-        Balanced constant-product estimates only. Actual pool depth, token restrictions and execution can
-        differ. Gap price doubles the percentage drop to your stop. You can lose the full amount.
+        Hypothetical estimates assume balanced constant-product pools, adjustable fees and fixed USD depth
+        across price scenarios. Network costs, transfer taxes and token restrictions are excluded. A gap
+        doubles the percentage drop to your stop. Actual execution can differ and you can lose the full
+        amount.
       </p>
-      {modal === "market" && (
-        <MarketDialog
-          seed={m.mint || initialMint}
-          close={() => show("")}
-          onLoad={(next) => {
-            put(prepare(next));
-            show("");
-          }}
-        />
-      )}
-      {modal === "spells" && (
-        <Dialog title="Spellbook" close={() => show("")}>
-          <p>
-            Keep up to eight trade plans on this device. Opening one restores its inputs and pool snapshot. No
-            orders or alerts run in the background.
-          </p>
-          {note && <p>{note}</p>}
-          {!saved.length && (
-            <p>Your spellbook is empty. Choose Save plan below the chart to keep a scenario.</p>
-          )}
-          {saved.map((item, i) => (
-            <div className="lab-row lab-saved" key={i}>
-              <button
-                className="lab-link"
-                onClick={() => {
-                  put(item);
-                  show("");
-                }}
-              >
-                <Coin symbol={item.market.symbol} />
-                <span>
-                  <b>
-                    {item.market.symbol} · {usd(+item.size)}
-                  </b>
-                  <small>
-                    Entry {price(+item.entry)} · {item.shock}% removed · {stamp(item.market)}
-                  </small>
-                </span>
-              </button>
-              <button
-                className="lab-icon"
-                aria-label={"Delete plan " + (i + 1)}
-                onClick={() => persist(saved.filter((_, j) => i !== j))}
-              >
-                <Trash2 size={16} />
-              </button>
-            </div>
-          ))}
-        </Dialog>
-      )}
     </>
   );
 }
