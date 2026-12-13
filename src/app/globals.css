@@ -2,6 +2,28 @@
 @tailwind components;
 @tailwind utilities;
 
+@media (max-width: 639px) {
+  header .wallet-adapter-button {
+    white-space: nowrap;
+    padding: 0 10px !important;
+    font-size: 12px !important;
+    line-height: 1.2 !important;
+    height: 36px !important;
+  }
+}
+
+@layer components {
+  .profile-input {
+    @apply block w-full min-w-0 rounded-xl border border-white/15 bg-[#070e20] px-3.5 py-3 text-sm text-white outline-none placeholder:text-slate-500 focus:border-launch-cyan focus:ring-2 focus:ring-launch-cyan/15;
+  }
+  .profile-primary {
+    @apply inline-flex items-center justify-center gap-2 rounded-xl bg-launch-cyan px-5 py-3 text-sm font-bold text-navy-950 transition hover:bg-cyan-300 disabled:cursor-not-allowed disabled:opacity-40;
+  }
+  .profile-secondary {
+    @apply inline-flex items-center justify-center gap-2 rounded-xl border border-white/15 px-4 py-3 text-sm font-semibold text-slate-200 hover:bg-white/5 disabled:opacity-40;
+  }
+}
+
 body {
   background-color: #070B14;
   background-image:
@@ -68,4 +90,29 @@ body {
 .ritual-step {
   border: 1px solid rgba(34, 211, 238, 0.18);
   background: linear-gradient(120deg, rgba(34, 211, 238, 0.075), rgba(139, 92, 246, 0.075));
+}
+
+/* Keep market actions and pricing in reach without horizontal panning on phones. */
+@media (max-width: 760px) {
+  .market-table, .market-table tbody { display: block; min-width: 0; width: 100%; }
+  .market-table thead { position: absolute; clip-path: inset(50%); width: 1px; overflow: hidden; }
+  .market-table tbody tr { display: grid; grid-template-columns: 1fr 1fr 1fr; padding: 14px; gap: 10px 6px; align-items: center; }
+  .market-table tbody td { padding: 0; min-width: 0; text-align: left; overflow-wrap: anywhere; }
+  .market-table tbody td[colspan] { grid-column: 1/-1; }
+  .market-table td:nth-child(1):not([colspan]) { grid-column: 3; grid-row: 1; justify-self: end; }
+  .market-table td:nth-child(2) { grid-column: 1/-1; grid-row: 2; display: flex; align-items: center; flex-wrap: wrap; gap: 6px; }
+  .market-table td:nth-child(2) > div { width: 100%; font-size: 15px; }
+  .market-table td:nth-child(2) > * { margin: 0; }
+  .market-table td:nth-child(3) { grid-column: 1/3; grid-row: 1; display: flex; gap: 10px; align-items: center; }
+  .market-table td:nth-child(3) a { margin: 0; }
+  .market-table td:nth-child(4) { grid-row: 3; grid-column: 1/3; }
+  .market-table td:nth-child(8) { grid-row: 3; grid-column: 3; }
+  .market-table td:nth-child(10) { grid-column: 3; justify-self: start; }
+  .market-table td:nth-child(n+4):nth-child(-n+9)::before { display: block; color: #99a9c2; font: 11px system-ui; margin-bottom: 4px; }
+  .market-table td:nth-child(4)::before { content: "Price"; }
+  .market-table td:nth-child(5)::before { content: "Market cap"; }
+  .market-table td:nth-child(6)::before { content: "Volume"; }
+  .market-table td:nth-child(7)::before { content: "Liquidity"; }
+  .market-table td:nth-child(8)::before { content: "Change"; }
+  .market-table td:nth-child(9)::before { content: "Transactions"; }
 }

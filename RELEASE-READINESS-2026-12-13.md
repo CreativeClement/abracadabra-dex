@@ -1,6 +1,10 @@
 # AbraCadabra release readiness — December 13, 2026
 
-## Decision
+## Market terminal update
+
+The findings below describe the earlier native launchpad preview. The public market terminal now sources real Solana pool data and uses the Jupiter swap interface for wallet-approved mainnet trades. It lists third-party yields and recent pool openings. Native Abracadabra programs, custody, early commitments, launch execution and mainnet profile settlement remain unverified and disabled. No Jupiter transaction was signed during release testing.
+
+## Earlier decision for the native launchpad
 
 The web terminal can be published as a clearly labeled preview. It is not ready for public coin launches, trading, paid profile updates, or a mainnet release.
 
@@ -15,10 +19,10 @@ The web terminal can be published as a clearly labeled preview. It is not ready 
 
 ## Blocking production launch
 
-1. No verified public Devnet deployment or confirmed launch, buy, sell, graduation, and LP custody transaction. The December 11 Devnet report records an unfunded disposable payer and a rate-limited official faucet request. A current balance check was unavailable in this review because WSL access was denied by the execution environment.
+1. No verified public Devnet deployment or confirmed launch, buy, sell, graduation, and LP custody transaction. A finalized read at Devnet slot 532621129 returned no account for the retained test payer or any of the three staged programs. A separate local wrapped SOL run passed launch, buy, sell and graduation with 218,217,790 of 218,217,790 issued LP units in the expected vault.
 2. Protocol safety needs independent review, including upgrade authority and fee collection. Local-validator tests with a cloned Raydium Devnet program do not prove public-network behavior.
 3. The frontend still consumes sample pools; a verified public-network feed and state checks are needed before enabling its trade feature flag.
-4. Paid metadata updates need proof of requester authority, durable drafts and media validation, payment recipient and official ABRA mint, live quotes, transaction verification, idempotent fulfillment, moderation, and a clear distinction between terminal profiles and on-chain token metadata.
+4. The editor verifies mint accounts and saves browser drafts. Server code for private Devnet staging checks the editor, artwork, signed quote, payment and unique receipt. It requires a configured PostgreSQL database, quote secret, test recipient and a Pyth key for SOL. Public payment, moderation, publication, on-chain metadata edits and ABRA settlement remain unavailable.
 5. The production RPC and service stack need operational validation. Solana's public RPC endpoints are for testing and are rate-limited.
 
-The first UI correction commit was pushed to `main`, but the Vercel production deployment was queued at the time of this review; do not claim the new version is live until its deployment is READY and the public URL is checked. Do not set `NEXT_PUBLIC_ENABLE_LIVE_TRADING=true` or accept payments based on this report.
+The hosted editor preview returned HTTP 200 for the USDC metadata lookup and 422 for a non-mint address. The checkout status returned disabled. Eight tests passed, including local PostgreSQL receipt checks. A separate local validator confirmed a SOL test transfer and exact transaction matching. Do not enable trading or accept real payments based on this report.

@@ -52,7 +52,7 @@ export function MarketNav() {
             <path fill="#66bdee" d="M0 6H14L17 9H3Z" />
             <path fill="#b387ff" d="M3 12H17L14 15H0Z" />
           </svg>
-          Solana<span className="hidden sm:inline">Mainnet</span>
+          Solana{pathname !== "/enhanced-data" && <span className="hidden sm:inline">Mainnet</span>}
         </div>
       </div>
     </header>

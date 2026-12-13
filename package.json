@@ -3,16 +3,21 @@
   "version": "0.3.0",
   "private": true,
   "packageManager": "pnpm@9.15.4",
-  "pnpm": { "overrides": { "postcss": "8.5.35" } },
+  "pnpm": {
+    "overrides": {
+      "postcss": "8.5.35"
+    }
+  },
   "scripts": {
     "dev": "next dev",
     "build": "pnpm --filter @abracadabra/sdk build && next build",
     "start": "next start",
-    "test": "node --experimental-strip-types --test --test-isolation=none tests/exit-lab/*.test.mjs"
+    "test": "pnpm --filter @abracadabra/sdk build && tsx --test tests/profile.test.ts && node --experimental-strip-types --test --test-isolation=none tests/exit-lab/*.test.mjs"
   },
   "dependencies": {
     "@abracadabra/sdk": "workspace:*",
     "@solana/spl-token": "^0.4.9",
+    "@solana/spl-token-metadata": "0.1.6",
     "@solana/wallet-adapter-base": "^0.9.24",
     "@solana/wallet-adapter-phantom": "^0.9.30",
     "@solana/wallet-adapter-react": "^0.15.36",
@@ -22,16 +27,20 @@
     "lightweight-charts": "5.4.0",
     "lucide-react": "^0.474.0",
     "next": "15.5.29",
+    "postgres": "3.4.7",
     "react": "^19.0.0",
-    "react-dom": "^19.0.0"
+    "react-dom": "^19.0.0",
+    "sharp": "0.35.6"
   },
   "devDependencies": {
+    "@electric-sql/pglite": "0.3.14",
     "@types/node": "^22.12.0",
     "@types/react": "^19.0.8",
     "@types/react-dom": "^19.0.3",
     "autoprefixer": "^10.4.20",
     "postcss": "^8.5.1",
     "tailwindcss": "^3.4.17",
+    "tsx": "4.21.0",
     "typescript": "^5.7.3"
   }
 }

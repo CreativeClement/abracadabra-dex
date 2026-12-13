@@ -1,24 +1,18 @@
-# Abracadabra Trade Lab and Launch Circle
+# Abracadabra Trade Lab
 
-This update adds a simulation workspace at `/exit-lab` in the Abracadabra Next.js app. The home page links to it and each screener row has a **Test exit** action. The route accepts `?tab=launches`, `?tab=pools`, `?tab=stake`, and `?tab=positions`. Opening it with `?mint=PUBLIC_ADDRESS` fills the public mint lookup. Loading the market requires an explicit click.
+The public `/exit-lab` page loads a DexScreener market snapshot for wrapped SOL by default. A screener row opens the exact base mint with `?mint=PUBLIC_ADDRESS`. Failed lookups show a retry or a manual form. The calculator neither executes orders nor sets a stop on-chain.
 
 ## True Names
 
 Choose **True Names** in a screener row to freeze the current page while inspecting it. Compare tokens with the same ticker, paste a known mint to check every character, and expand a pool to copy its address or open its chart. **Test exit** carries the selected mint into Trade Lab. The watchlist follows addresses, even across pools. An exact match only establishes identity with the entered address. It cannot establish that a token is safe.
 
-The sample button opens fictional rows and an isolated practice watchlist. It does not send those rows to external data services or add them to the regular watchlist.
+## Using the calculator
 
-## A five-minute walkthrough
+1. Check the full mint and the snapshot time. Adjust entry, position size, stop, target and loss budget.
+2. Set the liquidity reduction and exclude the largest pool. Compare the modeled stop and gap outcomes. **Size to budget** searches for the largest position satisfying the modeled stop loss.
+3. **Save plan** stores the snapshot in the browser's Spellbook. Export CSV includes inputs, fee assumptions, exit scenarios and pool allocations. The swap link opens a separate Jupiter workflow. No amount or approval transfers from the plan.
 
-1. In **Trade Lab**, try RABBIT. A $2,500 position with a 50% liquidity reduction and a stop 8% below entry exceeds a $250 modeled loss budget. Select **Size to budget** to reduce the position to about $1,960. Exclude the largest pool and see how the result changes. Move the cursor over the chart or use the arrow keys.
-2. **Find mint** can read a public token’s Solana pools using DexScreener. Try wrapped SOL. You can also enter a custom price and liquidity amount. **Save plan** keeps a snapshot in the local Spellbook. Export CSV includes the price inputs, exit scenarios, fee assumptions and per-pool allocation.
-3. In **Launches**, check LUMEN’s developer record, lock a virtual creator reserve, and open **Crystal Ball**. Adjust the imagined crowd and watch the receipt change. This exercise has no effect on your balance or the campaign. Download a fictional launch card if desired.
-4. Commit $500 of practice funds to each of LUMEN, MIST and NOVA **before advancing the clock**. Advance to each close and reveal the result. LUMEN is over its cap. MIST meets its minimum with $500. NOVA falls short. Unsettled funds stay reserved until you collect the receipt from Launches or Positions.
-5. Under **Pools**, compare holding a pair versus providing liquidity as one token changes price. Add virtual liquidity. In **Positions** stake the LP receipt for a 30-day lock. **Staking** also offers single-asset examples. Advance the same practice clock, claim rewards and test the withdrawal rules.
-
-## How to interpret results
-
-The $10,000 practice account is stored in the browser. Time advances only through the controls. Clearing site data or resetting Positions clears the account. Saved plans use a separate browser storage key. This is a local model with editable client state, not a shared record or proof of asset custody. The app's existing wallet provider remains unchanged. The workspace has no transaction, signature, payment or wallet-approval logic.
+## Model assumptions
 
 ### Trade Lab
 
@@ -27,6 +21,10 @@ The $10,000 practice account is stored in the browser. Time advances only throug
 - Maximum position uses a cent-level search for the largest cost basis within the requested loss at the stated stop. Exit cost limit is a separate calculation at entry. It includes assumed fees and impact. No sale is triggered and there is no guaranteed maximum loss.
 - DexScreener returns a potentially incomplete, cached view. Rows must be for Solana, match the full case-sensitive base mint, have a distinct valid pool address and positive reported USD liquidity. The reference is the liquidity-weighted median of usable USD prices. Only the public mint is sent to the provider. Browser retrieval time is not an on-chain timestamp. The user can edit all assumed fees, which start at 30 basis points.
 - Concentrated ranges, route availability, quote conversion, transfer restrictions, taxes, changing token prices and execution costs can make real results very different. Even with a small modeled loss, all funds may be at risk.
+
+## Archived development simulations
+
+The following models remain in the source and automated tests only. They are disconnected from the public app. No simulated balance or receipt can authorize a transfer.
 
 ### Launches
 

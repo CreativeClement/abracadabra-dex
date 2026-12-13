@@ -285,6 +285,7 @@ export function ScreenerTable() {
               : "Feed unavailable"}
         </p>
         <div className="flex items-center gap-2">
+          <a className="text-launch-cyan hover:underline" href="/enhanced-data">Token profiles</a>
           <span>Local watchlist</span>
           <WalletMultiButton
             style={{ height: 30, background: "#181f37", fontSize: 12, borderRadius: 8, padding: "0 12px" }}
@@ -395,6 +396,7 @@ export function ScreenerTable() {
                   <span className="rounded-md border border-white/15 px-2 py-1 text-slate-200">
                     {row.venueName}
                   </span>
+                  <a className="mt-2 block whitespace-nowrap text-[11px] text-launch-cyan hover:underline" href={`/enhanced-data?network=mainnet-beta&mint=${encodeURIComponent(row.mintAddress)}`}>Token profile →</a>
                 </td>
                 <td className="p-3 text-right font-mono">{formatMicroPrice(row.priceUsd)}</td>
                 <td className="p-3 text-right font-mono">{money(row.marketCapUsd)}</td>

@@ -15,7 +15,7 @@ const WalletMultiButtonDynamic = dynamic(
 export type ActiveTab = "discovery" | "terminal" | "studio" | "vault";
 
 interface NavbarProps {
-  activeTab: ActiveTab;
+  activeTab: ActiveTab | "profile";
   onSelectTab: (tab: ActiveTab) => void;
 }
 
@@ -59,19 +59,19 @@ export function Navbar({ activeTab, onSelectTab }: NavbarProps) {
               <span className="font-extrabold tracking-wide text-base bg-gradient-to-r from-launch-cyan via-launch-blue to-launch-violet bg-clip-text text-transparent">
                 ABRACADABRA
               </span>
-              <span className="px-1.5 py-0.5 rounded bg-launch-cyan/15 border border-launch-cyan/30 text-[10px] font-mono text-launch-cyan">
+              <span className="hidden sm:inline px-1.5 py-0.5 rounded bg-launch-cyan/15 border border-launch-cyan/30 text-[10px] font-mono text-launch-cyan">
                 LAUNCHLAB
               </span>
             </div>
             <div className="text-[11px] text-slate-400 font-mono">
-              ANCHOR 1.2.2 • FEE KEY NFTs • {cluster.toUpperCase()}
+              Wallet · {cluster.toUpperCase()}
             </div>
           </div>
         </div>
 
-        <nav className="hidden md:flex items-center gap-1 bg-navy-900 border border-white/10 p-1 rounded-xl">
+        <nav className="hidden xl:flex items-center gap-1 bg-navy-900 border border-white/10 p-1 rounded-xl">
           <a href="/screener" className="flex items-center px-3.5 py-2 rounded-lg text-xs font-semibold text-launch-cyan hover:bg-white/5">Screener</a>
-          <a href="/enhanced-data" className="flex items-center px-3.5 py-2 rounded-lg text-xs font-semibold text-slate-300 hover:bg-white/5">Token Data</a>
+          <a href="/enhanced-data" aria-current={activeTab === "profile" ? "page" : undefined} className="flex items-center px-3.5 py-2 rounded-lg text-xs font-semibold text-slate-300 hover:bg-white/5 aria-[current=page]:bg-launch-cyan/15 aria-[current=page]:text-launch-cyan">Token Data</a>
           {navItems.map((item) => (
             <button
               key={item.id}
@@ -99,9 +99,9 @@ export function Navbar({ activeTab, onSelectTab }: NavbarProps) {
       </div>
 
       {/* Mobile Bottom/Sub Navigation */}
-      <div className="md:hidden grid grid-cols-6 border-t border-white/10 bg-navy-900/95">
+      <div className="xl:hidden grid grid-cols-6 border-t border-white/10 bg-navy-900/95">
         <a href="/screener" className="py-2.5 flex flex-col items-center gap-1 text-[10px] font-semibold text-launch-cyan"><Compass className="w-4 h-4" /><span>Screener</span></a>
-        <a href="/enhanced-data" className="py-2.5 flex flex-col items-center gap-1 text-[10px] font-semibold text-slate-300"><Sparkles className="w-4 h-4" /><span>Token Data</span></a>
+        <a href="/enhanced-data" aria-current={activeTab === "profile" ? "page" : undefined} className="py-2.5 flex flex-col items-center gap-1 text-[10px] font-semibold text-slate-300 aria-[current=page]:text-launch-cyan"><Sparkles className="w-4 h-4" /><span>Token Data</span></a>
         {navItems.map((item) => (
           <button
             key={item.id}
@@ -111,7 +111,8 @@ export function Navbar({ activeTab, onSelectTab }: NavbarProps) {
             }`}
           >
             {item.icon}
-            <span>{item.label}</span>
+            <span className="hidden sm:block">{item.label}</span>
+            <span className="sm:hidden">{{discovery:"Feed",terminal:"Trade",studio:"Launch",vault:"Vault"}[item.id]}</span>
           </button>
         ))}
       </div>
