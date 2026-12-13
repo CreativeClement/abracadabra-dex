@@ -6,6 +6,14 @@ The screener reads public Solana pools and candles from GeckoTerminal. Holder an
 
 The Token Data page presents the planned $15 SOL/USDC, $9 $ABRA, and verified native-launch free profile options. It is a profile draft and price estimate only. Checkout and publication remain disabled until the project supplies verified payment destinations, the official $ABRA mint, a live price quote, on-chain native eligibility, signature verification, durable profile storage, and server-side media validation.
 
+## Trade Lab and token research
+
+- Open **True Names** from a pool on `/screener` to compare token addresses, see which pools share a mint and save exact matches to your watchlist. A separate fictional example works even when the public feed is unavailable.
+- Use **Test exit** to take that mint to `/exit-lab`. Explore trade size, liquidity loss and price impact, save a plan in the Spellbook or export a CSV.
+- **Launch Circle**, **Pools**, **Staking** and **Positions** share a practice account. Creator records, commitments, locks, rewards and allocations are simulated in the browser. No wallet signature or transfer is involved.
+
+See [the walkthrough and model assumptions](LAB.md) for details and test instructions.
+
 ## Build
 
 Node 22 or later and pnpm 9.15.4 are expected.

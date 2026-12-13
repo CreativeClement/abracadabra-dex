@@ -2,6 +2,9 @@
 
 import { useEffect, useMemo, useState } from "react";
 import { useWallet } from "@solana/wallet-adapter-react";
+import exampleRows from "./true-names-example.json";
+import { TrueNames } from "./TrueNames";
+import { groupMints, ticker, validAddress } from "./mintGroups";
 import { FilterDrawer, EMPTY_FILTERS, type ScreenerFilters } from "./FilterDrawer";
 import { formatMicroPrice, parseCompactNumber, SCREENER_TIMEFRAMES, type ScreenerResponse, type ScreenerRow, type ScreenerTimeframe } from "@/lib/screener";
 
@@ -20,6 +23,10 @@ export function ScreenerTable() {
   const [response, setResponse] = useState<ScreenerResponse | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
+  // Keep mint labels and liquidity fixed while the screener refreshes.
+  const [inspection, setInspection] = useState<{ mint: string; snapshot: ScreenerResponse; origin: string } | null>(null);
+  const [example, setExample] = useState(false);
+  const [exampleWatch, setExampleWatch] = useState<string[]>([exampleRows[3].mintAddress]);
   const [watchlist, setWatchlist] = useState<string[]>([]);
   const watchKey = `abra-watchlist:${publicKey?.toBase58() ?? "guest"}`;
 
@@ -76,16 +83,61 @@ export function ScreenerTable() {
   const toggleWatch = (mint: string) => {
     const next = watchlist.includes(mint) ? watchlist.filter((item) => item !== mint) : [...watchlist, mint];
     setWatchlist(next);
-    localStorage.setItem(watchKey, JSON.stringify(next));
+    try { localStorage.setItem(watchKey, JSON.stringify(next)); } catch { /* Session-only watchlist. */ }
   };
 
   const rows: ScreenerRow[] = response?.rows ?? [];
+  if (example) {
+    return <TrueNames
+      sample
+      rows={exampleRows}
+      initialMint={exampleRows[0].mintAddress}
+      watchlist={exampleWatch}
+      onWatch={(mint) => setExampleWatch((prev) =>
+        prev.includes(mint) ? prev.filter((item) => item !== mint) : [...prev, mint]
+      )}
+      onBack={() => {
+        setExample(false);
+        requestAnimationFrame(() => document.getElementById("tn-example")?.focus());
+      }}
+    />;
+  }
+  if (inspection) {
+    return <TrueNames
+      rows={inspection.snapshot.rows}
+      asOf={inspection.snapshot.asOf}
+      initialMint={inspection.mint}
+      watchlist={watchlist}
+      onWatch={toggleWatch}
+      onBack={() => {
+        setInspection(null);
+        requestAnimationFrame(() => {
+          const source = document.getElementById(inspection.origin);
+          if (source) source.focus();
+          else window.scrollTo(0, 0);
+        });
+      }}
+    />;
+  }
+  const counts = new Map<string, number>();
+  for (const row of rows) {
+    const symbol = ticker(row.symbol);
+    if (!counts.has(symbol)) counts.set(symbol, groupMints(rows, symbol).length);
+  }
   return (
     <div className="space-y-5">
       <div className="launch-card observatory-hero p-6 space-y-3">
         <div className="text-xs font-mono uppercase tracking-[0.25em] text-launch-cyan">The constellation scanner</div>
         <h1 className="text-3xl font-extrabold">Follow the markets. Check the source.</h1>
         <p className="max-w-3xl text-sm text-slate-300">Real Solana pool data from GeckoTerminal's public feed. Search queries its Solana pool index; browsing shows its current trending page. This read-only screener does not verify a token or enable trading. Results are cached for one minute.</p>
+        <button
+          type="button"
+          id="tn-example"
+          className="rounded-lg border border-launch-cyan/35 px-3 py-2 text-xs font-bold text-launch-cyan hover:bg-launch-cyan/10"
+          onClick={() => { setExample(true); window.scrollTo(0, 0); }}
+        >
+          Try True Names with sample tokens
+        </button>
       </div>
       <div className="launch-card p-4 flex flex-wrap gap-3 items-center justify-between">
         <div className="flex flex-wrap gap-2 items-center">
@@ -105,7 +157,21 @@ export function ScreenerTable() {
           <tbody className="divide-y divide-white/5">
             {rows.map((row) => <tr key={row.poolAddress} className="hover:bg-white/[0.035]">
               <td className="p-3"><button aria-label={`${watchlist.includes(row.mintAddress) ? "Remove" : "Add"} ${row.symbol} ${watchlist.includes(row.mintAddress) ? "from" : "to"} watchlist`} onClick={() => toggleWatch(row.mintAddress)} className={`text-xl ${watchlist.includes(row.mintAddress) ? "text-amber-300" : "text-slate-500"}`}>{watchlist.includes(row.mintAddress) ? "★" : "☆"}</button></td>
-              <td className="p-3"><div className="font-bold text-white">{row.symbol} <span className="font-normal text-slate-400">{row.name}</span></div><a className="font-mono text-[11px] text-launch-cyan hover:underline" href={`https://www.geckoterminal.com/solana/pools/${encodeURIComponent(row.poolAddress)}`} target="_blank" rel="noopener noreferrer">{row.mintAddress.slice(0, 6)}…{row.mintAddress.slice(-5)} ↗</a><a className="ml-2 text-[11px] text-launch-violet hover:underline" href={`/multicharts?pool=${encodeURIComponent(row.poolAddress)}&symbol=${encodeURIComponent(row.symbol)}`}>Chart +</a></td>
+              <td className="p-3"><div className="font-bold text-white">{row.symbol} <span className="font-normal text-slate-400">{row.name}</span></div><a className="font-mono text-[11px] text-launch-cyan hover:underline" href={`https://www.geckoterminal.com/solana/pools/${encodeURIComponent(row.poolAddress)}`} target="_blank" rel="noopener noreferrer">{row.mintAddress.slice(0, 6)}…{row.mintAddress.slice(-5)} ↗</a><a className="ml-2 text-[11px] text-launch-violet hover:underline" href={`/multicharts?pool=${encodeURIComponent(row.poolAddress)}&symbol=${encodeURIComponent(row.symbol)}`}>Chart +</a><a className="ml-2 text-[11px] text-launch-cyan hover:underline" href={`/exit-lab?mint=${encodeURIComponent(row.mintAddress)}`}>Test exit →</a>
+                {response && !!counts.get(ticker(row.symbol)) && validAddress(row.mintAddress) && validAddress(row.poolAddress) && (
+                  <button
+                    id={"tn-open-" + row.poolAddress}
+                    type="button"
+                    className="ml-2 rounded border border-launch-cyan/30 px-2 py-1 text-[11px] text-launch-cyan hover:bg-launch-cyan/10"
+                    onClick={(event) => {
+                      setInspection({ mint: row.mintAddress, snapshot: response, origin: event.currentTarget.id });
+                      window.scrollTo(0, 0);
+                    }}
+                  >
+                    True Names{(counts.get(ticker(row.symbol)) ?? 0) > 1 ? " · " + counts.get(ticker(row.symbol)) + " mints" : ""}
+                  </button>
+                )}
+              </td>
               <td className="p-3"><span className="rounded-md border border-white/15 px-2 py-1 text-slate-200">{row.venueName}</span></td>
               <td className="p-3 text-right font-mono">{formatMicroPrice(row.priceUsd)}</td><td className="p-3 text-right font-mono">{money(row.marketCapUsd)}</td><td className="p-3 text-right font-mono">{money(row.volumeUsd)}</td><td className="p-3 text-right font-mono">{money(row.liquidityUsd)}</td><td className={`p-3 text-right font-mono ${row.changePct === null ? "text-slate-500" : row.changePct >= 0 ? "text-launch-buy" : "text-launch-sell"}`}>{change(row.changePct)}</td><td className="p-3 text-right font-mono">{row.txns?.toLocaleString() ?? "—"}</td><td className="p-3 text-right text-slate-500" title="No verified holder indexer">Unknown</td>
             </tr>)}

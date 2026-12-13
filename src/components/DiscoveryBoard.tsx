@@ -150,6 +150,9 @@ export function DiscoveryBoard({
             >
               <Sparkles className="w-4 h-4" /> Set up a launch
             </button>
+            <a href="/exit-lab" className="rounded-xl border border-launch-cyan/40 px-4 py-2.5 text-xs font-bold text-launch-cyan hover:bg-launch-cyan/10">Trade Lab</a>
+            <a href="/exit-lab?tab=pools" className="rounded-xl border border-launch-violet/50 px-4 py-2.5 text-xs font-bold text-violet-200 hover:bg-launch-violet/10">Pools &amp; staking</a>
+            <a href="/exit-lab?tab=launches" className="rounded-xl border border-launch-cyan/40 px-4 py-2.5 text-xs font-bold text-launch-cyan hover:bg-launch-cyan/10">Launch Circle</a>
             <span className="text-xs text-slate-400">Preview configuration · 85 SOL target · Raydium CPMM route</span>
           </div>
         </div>

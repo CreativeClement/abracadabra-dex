@@ -1,0 +1,98 @@
+[
+  {
+    "symbol": "RABBIT",
+    "name": "Arcane Rabbit",
+    "mintAddress": "2gTw4LajZRwbBXNMBjv7iyHpznWtWzBsRyU55NFK7ouG",
+    "poolAddress": "7VUDd4RkqdftiZNRBSPURQG7zkVqxoKiNVxjFjZXFGf1",
+    "venueName": "Raydium",
+    "liquidityUsd": 148600
+  },
+  {
+    "symbol": "RABBIT",
+    "name": "Arcane Rabbit",
+    "mintAddress": "2gTw4LajZRwbBXNMBjv7iyHpznWtWzBsRyU55NFK7ouG",
+    "poolAddress": "C9WkX8SY12GwdhtTLZrHCtaWGUzqmrkoDeG2qfXaX3hq",
+    "venueName": "Orca",
+    "liquidityUsd": 52600
+  },
+  {
+    "symbol": "RABBIT",
+    "name": "Arcane Rabbit",
+    "mintAddress": "2gTw4LajZRwbBXNMBjv7iyHpznWtWzBsRyU55NFK7ouG",
+    "poolAddress": "4QdeW1w8CysFxRDzaUu4G1MWdAXQF8AMyM1zfEyUH973",
+    "venueName": "Meteora",
+    "liquidityUsd": 17200
+  },
+  {
+    "symbol": "RABBIT",
+    "name": "Arcane Rabbit",
+    "mintAddress": "2gTw4LajZegbBXNMBjv7iWHpznWDNzBsRyUH5NFK7ouG",
+    "poolAddress": "5BkQaijwtsC633wD8BfF9MheAahKv4N63nobgX6xbrp1",
+    "venueName": "Meteora",
+    "liquidityUsd": 260000
+  },
+  {
+    "symbol": "RABBIT",
+    "name": "Arcane Rabbit",
+    "mintAddress": "2gTw4LajZegbBXNMBjv7iWHpznWDNzBsRyUH5NFK7ouG",
+    "poolAddress": "8wj1UyZYvqQSjA5gY8T1yVBd4fHWBad1PgHPaSKWFrs9",
+    "venueName": "Raydium",
+    "liquidityUsd": 12500
+  },
+  {
+    "symbol": "RABBIT",
+    "name": "Moon Rabbit",
+    "mintAddress": "5xpjyC1wcUZjFbYaqCUmLvRDoUFfuSi4tyt1eEdXM5oK",
+    "poolAddress": "89L5xgww3HumaQsYG7z46Jv1Vm9n5B1uNi7WK8fdE3g7",
+    "venueName": "Orca",
+    "liquidityUsd": 3780
+  },
+  {
+    "symbol": "ELIXIR",
+    "name": "Midnight Potion",
+    "mintAddress": "B3WWMBKmray39YB8pyHzF6iHw1XsUprJ5vkS88JbZjwW",
+    "poolAddress": "CBAPJSbJDGpfQYbDFpifpLEb5iD8vnGz5mqvZ5rJqtN5",
+    "venueName": "Orca",
+    "liquidityUsd": null
+  },
+  {
+    "symbol": "ELIXIR",
+    "name": "Midnight Potion",
+    "mintAddress": "B3WWMBKmray39YB8pyHzF6iHw1XsUprJ5vkS88JbZjwW",
+    "poolAddress": "8SLB62ezJ57VBXzgtkeKpGRP2LGJkoG3z1szgUz7Y6Z7",
+    "venueName": "Raydium",
+    "liquidityUsd": 25800
+  },
+  {
+    "symbol": "ELIXIR",
+    "name": "Elixir",
+    "mintAddress": "8w6w1RFJWdSPHAgy1o8K9DmFPy5EtvPD52TdHLXJJ6zb",
+    "poolAddress": "5NUwmao63GmP1mu6Fun3atrGQu5xPCmEe5YGknuGyySt",
+    "venueName": "Meteora",
+    "liquidityUsd": 85000
+  },
+  {
+    "symbol": "ELIXIR",
+    "name": "Elixir",
+    "mintAddress": "8w6w1RFJWdSPHAgy1o8K9DmFPy5EtvPD52TdHLXJJ6zb",
+    "poolAddress": "CLyrTH8qVCCxvc1m6gn3rujtEXAZgFZTRBuiHLAV6YZZ",
+    "venueName": "Raydium",
+    "liquidityUsd": 24200
+  },
+  {
+    "symbol": "GRIMOIRE",
+    "name": "Arcane Grimoire",
+    "mintAddress": "4RbBpJEynwPG6iPjVfo5EpYFikikXrsvMS9Veh4Dh1Hf",
+    "poolAddress": "7iS6ivH4Fz1hACL9m4zc3PfB31eTRE8au7sKafHEFEpk",
+    "venueName": "Raydium",
+    "liquidityUsd": 256200
+  },
+  {
+    "symbol": "GRIMOIRE",
+    "name": "Arcane Grimoire",
+    "mintAddress": "4RbBpJEynwPG6iPjVfo5EpYFikikXrsvMS9Veh4Dh1Hf",
+    "poolAddress": "8DNGoe7KyDsUVYttLcuo1KCWMPJGhoDLrWhvgKbcTw8X",
+    "venueName": "Meteora",
+    "liquidityUsd": 175000
+  }
+]
